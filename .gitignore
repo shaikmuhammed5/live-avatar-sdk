@@ -1,0 +1,23 @@
+# Local workspace notes and third-party reference material (never published)
+CLAUDE.md
+avatar-assets/
+client-side-avatar-research.md
+
+# Tooling scratch
+.superpowers/
+
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+*.local.*
+*.tsbuildinfo
+
+# Playground review clips (local only)
+packages/sdk/playground/review/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
