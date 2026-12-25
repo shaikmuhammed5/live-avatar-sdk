@@ -1,0 +1,62 @@
+/* clean-controls: macOS-style overlay scrollbars and a custom select. Pair with clean-controls.js.
+   Theme by setting these on :root or any wrapper. */
+:root {
+  --cc-ink: #0F1115;
+  --cc-muted: #5B6270;
+  --cc-panel: #FFFFFF;
+  --cc-line: #E4E0D8;
+  --cc-hover: #F3F0EA;
+  --cc-accent: #E23B2E;
+  --cc-radius: 14px;
+  --cc-thumb: rgba(15, 17, 21, .24);
+  --cc-thumb-hover: rgba(15, 17, 21, .42);
+  --cc-thumb-drag: rgba(15, 17, 21, .6);
+  --cc-ease: cubic-bezier(.22, 1, .36, 1);
+}
+
+/* Page scrollbar: native bar hidden only once the JS overlay is live. */
+html.cc-ready { scrollbar-width: none; }
+html.cc-ready::-webkit-scrollbar { width: 0; height: 0; }
+
+.cc-sb { position: fixed; top: 0; right: 0; z-index: 2147483000; width: 12px; height: 100vh; padding: 3px; opacity: 0; transition: opacity .28s var(--cc-ease); }
+.cc-sb[data-active="true"], .cc-sb:hover { opacity: 1; }
+.cc-sb[data-hidden="true"] { display: none; }
+.cc-sb-thumb { width: 5px; margin-left: auto; border-radius: 999px; background: var(--cc-thumb); transition: background-color .28s var(--cc-ease), width .28s var(--cc-ease); will-change: transform; }
+.cc-sb:hover .cc-sb-thumb { width: 7px; background: var(--cc-thumb-hover); }
+.cc-sb[data-dragging="true"] .cc-sb-thumb { width: 7px; background: var(--cc-thumb-drag); transition: background-color .18s var(--cc-ease); }
+
+/* Inner scroll areas: thin, transparent track, thumb only while hovered. */
+* { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+*:hover { scrollbar-color: var(--cc-thumb) transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; background: transparent; }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-thumb { border: 3px solid transparent; border-radius: 999px; background: transparent; background-clip: padding-box; }
+*:hover::-webkit-scrollbar-thumb { background-color: var(--cc-thumb); }
+::-webkit-scrollbar-thumb:hover { background-color: var(--cc-thumb-hover); }
+::-webkit-scrollbar-button { display: none; }
+
+/* Custom select. The native <select> stays in the DOM (hidden) as the source of truth for forms. */
+.cc-select { position: relative; display: block; width: 100%; font: inherit; }
+.cc-select > select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
+.cc-trigger { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0 14px; border: 1px solid var(--cc-line); border-radius: var(--cc-radius); background: var(--cc-panel); color: var(--cc-ink); font: inherit; cursor: pointer; transition: border-color .2s, box-shadow .2s; }
+.cc-trigger:hover { border-color: color-mix(in srgb, var(--cc-ink) 22%, var(--cc-line)); }
+.cc-trigger:focus-visible, .cc-select[data-open="true"] .cc-trigger { border-color: var(--cc-ink); box-shadow: 0 0 0 4px color-mix(in srgb, var(--cc-ink) 8%, transparent); }
+.cc-trigger[aria-disabled="true"] { opacity: .5; cursor: not-allowed; }
+.cc-value { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cc-value[data-placeholder="true"] { color: var(--cc-muted); }
+.cc-chev { width: 10px; height: 10px; flex: none; border-right: 1.6px solid currentColor; border-bottom: 1.6px solid currentColor; transform: translateY(-2px) rotate(45deg); opacity: .55; transition: transform .3s var(--cc-ease); }
+.cc-select[data-open="true"] .cc-chev { transform: translateY(2px) rotate(225deg); }
+
+.cc-list { position: fixed; z-index: 2147483001; max-height: 300px; overflow: auto; overscroll-behavior: contain; margin: 0; padding: 6px; list-style: none; border: 1px solid var(--cc-line); border-radius: var(--cc-radius); background: var(--cc-panel); color: var(--cc-ink); box-shadow: 0 24px 48px -18px rgba(15, 17, 21, .28), 0 2px 6px rgba(15, 17, 21, .06); opacity: 0; transform: translateY(-6px) scale(.98); transform-origin: top center; pointer-events: none; transition: opacity .18s var(--cc-ease), transform .26s var(--cc-ease); }
+.cc-list[data-up="true"] { transform-origin: bottom center; transform: translateY(6px) scale(.98); }
+.cc-list[data-open="true"] { opacity: 1; transform: none; pointer-events: auto; }
+.cc-opt { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: calc(var(--cc-radius) - 6px); cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cc-opt[data-active="true"] { background: var(--cc-hover); }
+.cc-opt[aria-selected="true"] { font-weight: 600; }
+.cc-opt[aria-selected="true"]::after { content: ""; width: 5px; height: 9px; margin-left: auto; flex: none; border-right: 2px solid var(--cc-accent); border-bottom: 2px solid var(--cc-accent); transform: rotate(45deg) translate(-2px, -1px); }
+.cc-opt[aria-disabled="true"] { opacity: .4; cursor: default; }
+.cc-group { padding: 10px 12px 4px; font-size: .78em; letter-spacing: .08em; text-transform: uppercase; color: var(--cc-muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  .cc-sb, .cc-sb-thumb, .cc-list, .cc-chev, .cc-trigger { transition: none; }
+}

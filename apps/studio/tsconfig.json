@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "types": ["vite/client"],
+    "paths": {
+      "live-avatar-sdk": ["../../packages/sdk/src/index.ts"],
+      "live-avatar-sdk/element": ["../../packages/sdk/src/element/index.ts"]
+    }
+  },
+  "include": ["src"]
+}

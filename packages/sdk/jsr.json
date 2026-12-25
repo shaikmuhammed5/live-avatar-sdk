@@ -1,0 +1,21 @@
+{
+  "name": "@live-avatar/sdk",
+  "version": "0.2.0",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts",
+    "./react": "./src/react/index.tsx",
+    "./element": "./src/element/register.ts",
+    "./visemes": "./src/visemes/index.ts"
+  },
+  "publish": {
+    "include": ["src/**/*.ts", "src/**/*.tsx", "README.md", "LICENSE"],
+    "exclude": [
+      "src/**/*.test.ts",
+      "src/**/*.test.tsx",
+      "src/**/__screenshots__",
+      "src/testing",
+      "src/create"
+    ]
+  }
+}

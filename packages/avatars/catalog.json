@@ -1,0 +1,621 @@
+{
+  "version": 1,
+  "avatars": [
+    {
+      "id": "af-f-1",
+      "region": "af",
+      "gender": "female",
+      "variant": 1,
+      "manifest": "realistic/af-f-1/avatar.json",
+      "category": "stylized"
+    },
+    {
+      "id": "af-f-2",
+      "region": "af",
+      "gender": "female",
+      "variant": 2,
+      "manifest": "realistic/af-f-2/avatar.json",
+      "category": "stylized"
+    },
+    {
+      "id": "af-f-3",
+      "region": "af",
+      "gender": "female",
+      "variant": 3,
+      "manifest": "realistic/af-f-3/avatar.json",
+      "category": "stylized"
+    },
+    {
+      "id": "af-f-4",
+      "region": "af",
+      "gender": "female",
+      "variant": 4,
+      "manifest": "realistic/af-f-4/avatar.json",
+      "category": "real"
+    },
+    {
+      "id": "af-f-8",
+      "region": "af",
+      "gender": "female",
+      "variant": 8,
+      "manifest": "realistic/af-f-8/avatar.json",
+      "category": "real"
+    },
+    {
+      "id": "af-f-9",
+      "region": "af",
+      "gender": "female",
+      "variant": 9,
+      "manifest": "realistic/af-f-9/avatar.json",
+      "category": "real"
+    },
+    {
+      "id": "af-f-10",
+      "region": "af",
+      "gender": "female",
+      "variant": 10,
+      "manifest": "realistic/af-f-10/avatar.json",
+      "category": "real"
+    },
+    {
+      "id": "af-m-1",
+      "region": "af",
+      "gender": "male",
+      "variant": 1,
+      "manifest": "realistic/af-m-1/avatar.json",
+      "category": "stylized"
+    },
+    {
+      "id": "af-m-2",
+      "region": "af",
+      "gender": "male",
+      "variant": 2,
+      "manifest": "realistic/af-m-2/avatar.json",
+      "category": "stylized"
+    },
+    {
+      "id": "af-m-3",
+      "region": "af",
+      "gender": "male",
+      "variant": 3,
+      "manifest": "realistic/af-m-3/avatar.json",
+      "category": "stylized"
+    },
+    {
+      "id": "as-f-1",
+      "region": "as",
+      "gender": "female",
+      "variant": 1,
+      "manifest": "realistic/as-f-1/avatar.json",
+      "category": "stylized"
+    },
+    {
+      "id": "as-f-2",
+      "region": "as",
+      "gender": "female",
+      "variant": 2,
+      "manifest": "realistic/as-f-2/avatar.json",
+      "category": "stylized"
+    },
+    {
+      "id": "as-f-3",
+      "region": "as",
+      "gender": "female",
+      "variant": 3,
+      "manifest": "realistic/as-f-3/avatar.json",
+      "category": "stylized"
+    },
+    {
+      "id": "as-f-4",
+      "region": "as",
+      "gender": "female",
+      "variant": 4,
+      "manifest": "realistic/as-f-4/avatar.json",
+      "category": "stylized"
+    },
+    {
+      "id": "as-f-5",
+      "region": "as",
+      "gender": "female",
+      "variant": 5,
+      "manifest": "realistic/as-f-5/avatar.json",
+      "category": "stylized"
+    },
+    {
+      "id": "as-f-6",
+      "region": "as",
+      "gender": "female",
+      "variant": 6,
+      "manifest": "realistic/as-f-6/avatar.json",
+      "category": "stylized"
+    },
+    {
+      "id": "as-f-7",
+      "region": "as",
+      "gender": "female",
+      "variant": 7,
+      "manifest": "realistic/as-f-7/avatar.json",
+      "category": "stylized"
+    },
+    {
+      "id": "as-f-8",
+      "region": "as",
+      "gender": "female",
+      "variant": 8,
+      "manifest": "realistic/as-f-8/avatar.json",
+      "category": "stylized"
+    },
+    {
+      "id": "as-f-9",
+      "region": "as",
+      "gender": "female",
+      "variant": 9,
+      "manifest": "realistic/as-f-9/avatar.json",
+      "category": "stylized"
+    },
+    {
+      "id": "as-f-10",
+      "region": "as",
+      "gender": "female",
+      "variant": 10,
+      "manifest": "realistic/as-f-10/avatar.json",
+      "category": "stylized"
+    },
+    {
+      "id": "as-f-11",
+      "region": "as",
+      "gender": "female",
+      "variant": 11,
+      "manifest": "realistic/as-f-11/avatar.json",
+      "category": "stylized"
+    },
+    {
+      "id": "as-f-12",
+      "region": "as",
+      "gender": "female",
+      "variant": 12,
+      "manifest": "realistic/as-f-12/avatar.json",
+      "category": "stylized"
+    },
+    {
+      "id": "as-f-13",
+      "region": "as",
+      "gender": "female",
+      "variant": 13,
+      "manifest": "realistic/as-f-13/avatar.json",
+      "category": "real"
+    },
+    {
+      "id": "as-f-14",
+      "region": "as",
+      "gender": "female",
+      "variant": 14,
+      "manifest": "realistic/as-f-14/avatar.json",
+      "category": "real"
+    },
+    {
+      "id": "as-f-15",
+      "region": "as",
+      "gender": "female",
+      "variant": 15,
+      "manifest": "realistic/as-f-15/avatar.json",
+      "category": "real"
+    },
+    {
+      "id": "as-f-16",
+      "region": "as",
+      "gender": "female",
+      "variant": 16,
+      "manifest": "realistic/as-f-16/avatar.json",
+      "category": "real"
+    },
+    {
+      "id": "as-f-18",
+      "region": "as",
+      "gender": "female",
+      "variant": 18,
+      "manifest": "realistic/as-f-18/avatar.json",
+      "category": "real"
+    },
+    {
+      "id": "as-f-19",
+      "region": "as",
+      "gender": "female",
+      "variant": 19,
+      "manifest": "realistic/as-f-19/avatar.json",
+      "category": "real"
+    },
+    {
+      "id": "as-f-20",
+      "region": "as",
+      "gender": "female",
+      "variant": 20,
+      "manifest": "realistic/as-f-20/avatar.json",
+      "category": "real"
+    },
+    {
+      "id": "as-f-21",
+      "region": "as",
+      "gender": "female",
+      "variant": 21,
+      "manifest": "realistic/as-f-21/avatar.json",
+      "category": "real"
+    },
+    {
+      "id": "as-f-24",
+      "region": "as",
+      "gender": "female",
+      "variant": 24,
+      "manifest": "realistic/as-f-24/avatar.json",
+      "category": "real"
+    },
+    {
+      "id": "as-f-25",
+      "region": "as",
+      "gender": "female",
+      "variant": 25,
+      "manifest": "realistic/as-f-25/avatar.json",
+      "category": "real"
+    },
+    {
+      "id": "as-f-27",
+      "region": "as",
+      "gender": "female",
+      "variant": 27,
+      "manifest": "realistic/as-f-27/avatar.json",
+      "category": "real"
+    },
+    {
+      "id": "as-f-28",
+      "region": "as",
+      "gender": "female",
+      "variant": 28,
+      "manifest": "realistic/as-f-28/avatar.json",
+      "category": "real"
+    },
+    {
+      "id": "as-f-29",
+      "region": "as",
+      "gender": "female",
+      "variant": 29,
+      "manifest": "realistic/as-f-29/avatar.json",
+      "category": "real"
+    },
+    {
+      "id": "as-m-1",
+      "region": "as",
+      "gender": "male",
+      "variant": 1,
+      "manifest": "realistic/as-m-1/avatar.json",
+      "category": "stylized"
+    },
+    {
+      "id": "as-m-2",
+      "region": "as",
+      "gender": "male",
+      "variant": 2,
+      "manifest": "realistic/as-m-2/avatar.json",
+      "category": "stylized"
+    },
+    {
+      "id": "as-m-3",
+      "region": "as",
+      "gender": "male",
+      "variant": 3,
+      "manifest": "realistic/as-m-3/avatar.json",
+      "category": "stylized"
+    },
+    {
+      "id": "as-m-4",
+      "region": "as",
+      "gender": "male",
+      "variant": 4,
+      "manifest": "realistic/as-m-4/avatar.json",
+      "category": "stylized"
+    },
+    {
+      "id": "as-m-5",
+      "region": "as",
+      "gender": "male",
+      "variant": 5,
+      "manifest": "realistic/as-m-5/avatar.json",
+      "category": "stylized"
+    },
+    {
+      "id": "as-m-6",
+      "region": "as",
+      "gender": "male",
+      "variant": 6,
+      "manifest": "realistic/as-m-6/avatar.json",
+      "category": "stylized"
+    },
+    {
+      "id": "as-m-7",
+      "region": "as",
+      "gender": "male",
+      "variant": 7,
+      "manifest": "realistic/as-m-7/avatar.json",
+      "category": "stylized"
+    },
+    {
+      "id": "as-m-8",
+      "region": "as",
+      "gender": "male",
+      "variant": 8,
+      "manifest": "realistic/as-m-8/avatar.json",
+      "category": "stylized"
+    },
+    {
+      "id": "as-m-9",
+      "region": "as",
+      "gender": "male",
+      "variant": 9,
+      "manifest": "realistic/as-m-9/avatar.json",
+      "category": "stylized"
+    },
+    {
+      "id": "as-m-10",
+      "region": "as",
+      "gender": "male",
+      "variant": 10,
+      "manifest": "realistic/as-m-10/avatar.json",
+      "category": "stylized"
+    },
+    {
+      "id": "as-m-11",
+      "region": "as",
+      "gender": "male",
+      "variant": 11,
+      "manifest": "realistic/as-m-11/avatar.json",
+      "category": "stylized"
+    },
+    {
+      "id": "as-m-12",
+      "region": "as",
+      "gender": "male",
+      "variant": 12,
+      "manifest": "realistic/as-m-12/avatar.json",
+      "category": "stylized"
+    },
+    {
+      "id": "as-m-13",
+      "region": "as",
+      "gender": "male",
+      "variant": 13,
+      "manifest": "realistic/as-m-13/avatar.json",
+      "category": "real"
+    },
+    {
+      "id": "as-m-20",
+      "region": "as",
+      "gender": "male",
+      "variant": 20,
+      "manifest": "realistic/as-m-20/avatar.json",
+      "category": "real"
+    },
+    {
+      "id": "eu-f-1",
+      "region": "eu",
+      "gender": "female",
+      "variant": 1,
+      "manifest": "realistic/eu-f-1/avatar.json",
+      "category": "stylized"
+    },
+    {
+      "id": "eu-f-2",
+      "region": "eu",
+      "gender": "female",
+      "variant": 2,
+      "manifest": "realistic/eu-f-2/avatar.json",
+      "category": "stylized"
+    },
+    {
+      "id": "eu-f-3",
+      "region": "eu",
+      "gender": "female",
+      "variant": 3,
+      "manifest": "realistic/eu-f-3/avatar.json",
+      "category": "stylized"
+    },
+    {
+      "id": "eu-f-4",
+      "region": "eu",
+      "gender": "female",
+      "variant": 4,
+      "manifest": "realistic/eu-f-4/avatar.json",
+      "category": "stylized"
+    },
+    {
+      "id": "eu-f-5",
+      "region": "eu",
+      "gender": "female",
+      "variant": 5,
+      "manifest": "realistic/eu-f-5/avatar.json",
+      "category": "stylized"
+    },
+    {
+      "id": "eu-f-6",
+      "region": "eu",
+      "gender": "female",
+      "variant": 6,
+      "manifest": "realistic/eu-f-6/avatar.json",
+      "category": "stylized"
+    },
+    {
+      "id": "eu-f-7",
+      "region": "eu",
+      "gender": "female",
+      "variant": 7,
+      "manifest": "realistic/eu-f-7/avatar.json",
+      "category": "stylized"
+    },
+    {
+      "id": "eu-f-8",
+      "region": "eu",
+      "gender": "female",
+      "variant": 8,
+      "manifest": "realistic/eu-f-8/avatar.json",
+      "category": "stylized"
+    },
+    {
+      "id": "eu-f-9",
+      "region": "eu",
+      "gender": "female",
+      "variant": 9,
+      "manifest": "realistic/eu-f-9/avatar.json",
+      "category": "stylized"
+    },
+    {
+      "id": "eu-f-10",
+      "region": "eu",
+      "gender": "female",
+      "variant": 10,
+      "manifest": "realistic/eu-f-10/avatar.json",
+      "category": "real"
+    },
+    {
+      "id": "eu-f-11",
+      "region": "eu",
+      "gender": "female",
+      "variant": 11,
+      "manifest": "realistic/eu-f-11/avatar.json",
+      "category": "real"
+    },
+    {
+      "id": "eu-f-12",
+      "region": "eu",
+      "gender": "female",
+      "variant": 12,
+      "manifest": "realistic/eu-f-12/avatar.json",
+      "category": "real"
+    },
+    {
+      "id": "eu-f-14",
+      "region": "eu",
+      "gender": "female",
+      "variant": 14,
+      "manifest": "realistic/eu-f-14/avatar.json",
+      "category": "real"
+    },
+    {
+      "id": "eu-m-1",
+      "region": "eu",
+      "gender": "male",
+      "variant": 1,
+      "manifest": "realistic/eu-m-1/avatar.json",
+      "category": "stylized"
+    },
+    {
+      "id": "eu-m-2",
+      "region": "eu",
+      "gender": "male",
+      "variant": 2,
+      "manifest": "realistic/eu-m-2/avatar.json",
+      "category": "stylized"
+    },
+    {
+      "id": "eu-m-3",
+      "region": "eu",
+      "gender": "male",
+      "variant": 3,
+      "manifest": "realistic/eu-m-3/avatar.json",
+      "category": "stylized"
+    },
+    {
+      "id": "eu-m-4",
+      "region": "eu",
+      "gender": "male",
+      "variant": 4,
+      "manifest": "realistic/eu-m-4/avatar.json",
+      "category": "stylized"
+    },
+    {
+      "id": "eu-m-5",
+      "region": "eu",
+      "gender": "male",
+      "variant": 5,
+      "manifest": "realistic/eu-m-5/avatar.json",
+      "category": "stylized"
+    },
+    {
+      "id": "eu-m-6",
+      "region": "eu",
+      "gender": "male",
+      "variant": 6,
+      "manifest": "realistic/eu-m-6/avatar.json",
+      "category": "stylized"
+    },
+    {
+      "id": "eu-m-7",
+      "region": "eu",
+      "gender": "male",
+      "variant": 7,
+      "manifest": "realistic/eu-m-7/avatar.json",
+      "category": "stylized"
+    },
+    {
+      "id": "eu-m-8",
+      "region": "eu",
+      "gender": "male",
+      "variant": 8,
+      "manifest": "realistic/eu-m-8/avatar.json",
+      "category": "stylized"
+    },
+    {
+      "id": "eu-m-9",
+      "region": "eu",
+      "gender": "male",
+      "variant": 9,
+      "manifest": "realistic/eu-m-9/avatar.json",
+      "category": "stylized"
+    },
+    {
+      "id": "sa-f-1",
+      "region": "sa",
+      "gender": "female",
+      "variant": 1,
+      "manifest": "realistic/sa-f-1/avatar.json",
+      "category": "stylized"
+    },
+    {
+      "id": "sa-f-2",
+      "region": "sa",
+      "gender": "female",
+      "variant": 2,
+      "manifest": "realistic/sa-f-2/avatar.json",
+      "category": "stylized"
+    },
+    {
+      "id": "sa-f-3",
+      "region": "sa",
+      "gender": "female",
+      "variant": 3,
+      "manifest": "realistic/sa-f-3/avatar.json",
+      "category": "stylized"
+    },
+    {
+      "id": "sa-m-1",
+      "region": "sa",
+      "gender": "male",
+      "variant": 1,
+      "manifest": "realistic/sa-m-1/avatar.json",
+      "category": "stylized"
+    },
+    {
+      "id": "sa-m-2",
+      "region": "sa",
+      "gender": "male",
+      "variant": 2,
+      "manifest": "realistic/sa-m-2/avatar.json",
+      "category": "stylized"
+    },
+    {
+      "id": "sa-m-3",
+      "region": "sa",
+      "gender": "male",
+      "variant": 3,
+      "manifest": "realistic/sa-m-3/avatar.json",
+      "category": "stylized"
+    }
+  ]
+}

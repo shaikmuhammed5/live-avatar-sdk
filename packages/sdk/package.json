@@ -1,0 +1,82 @@
+{
+  "name": "live-avatar-sdk",
+  "version": "0.2.0",
+  "description": "Client-side talking-avatar SDK",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shaikmuhammed5/live-avatar-sdk.git",
+    "directory": "packages/sdk"
+  },
+  "type": "module",
+  "sideEffects": [
+    "./dist/element.js",
+    "./src/element/register.ts"
+  ],
+  "files": [
+    "dist"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./react": {
+      "types": "./dist/react/index.d.ts",
+      "import": "./dist/react.js",
+      "default": "./dist/react.js"
+    },
+    "./element": {
+      "types": "./dist/element/index.d.ts",
+      "import": "./dist/element.js",
+      "default": "./dist/element.js"
+    },
+    "./visemes": {
+      "types": "./dist/visemes/index.d.ts",
+      "import": "./dist/visemes.js",
+      "default": "./dist/visemes.js"
+    }
+  },
+  "scripts": {
+    "build": "vite build && tsc -p tsconfig.build.json",
+    "dev": "vite playground",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p playground/tsconfig.json",
+    "test": "vitest run --project node",
+    "test:browser": "vitest run --project browser",
+    "test:all": "vitest run --coverage",
+    "size": "node scripts/size-check.mjs",
+    "gen:catalog": "node scripts/gen-catalog.mjs",
+    "check:types-nodenext": "tsc -p scripts/nodenext-consumer/tsconfig.json",
+    "fixtures:sapi": "powershell -NoProfile -ExecutionPolicy Bypass -File playground/scripts/sapi-speech.ps1 -OutDir playground/fixtures-local && node playground/scripts/sapi-to-azure.mjs playground/fixtures-local/sapi-raw.json playground/fixtures-local/visemes-azure.json",
+    "publish:jsr:check": "npx -y jsr publish --dry-run",
+    "publish:jsr": "npx -y jsr publish",
+    "publish:npm": "pnpm build && pnpm publish --access public"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@mediapipe/tasks-vision": "1.3.0",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitest/browser-playwright": "^5.1.2",
+    "@vitest/coverage-v8": "^5.1.2",
+    "fflate": "0.8.4",
+    "playwright": "^1.65.2",
+    "react": "^19.0.0",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}

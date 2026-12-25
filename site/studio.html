@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Studio - live-avatar-sdk</title>
+<meta name="description" content="Make a talking avatar from one photo, in your browser. Nothing is uploaded.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<!-- inline:base.css:start -->
+<style>
+:root{--bg:#F5F3EF;--pn:#FFFFFF;--pn2:#FAF8F4;--ink:#0F1115;--mu:#5B6270;--mu2:#8A909B;--ln:#E4E0D8;--red:#E23B2E;--red2:#FF6A4D;--ok:#16A34A;--warn:#D9930D;--ease:cubic-bezier(.22,1,.36,1);--d:'Bricolage Grotesque',sans-serif;--m:'JetBrains Mono',monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.55 'Inter Tight',sans-serif;-webkit-font-smoothing:antialiased}
+::selection{background:var(--red);color:#fff}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+.m{font-family:var(--m)}
+.lbl{font:500 12px var(--m);letter-spacing:.14em;text-transform:uppercase;color:var(--mu2)}
+.d{font-family:var(--d);letter-spacing:-.035em;line-height:.98}
+.mu{color:var(--mu)}
+.logo{display:flex;align-items:center;gap:10px;font:500 15px var(--m);white-space:nowrap}
+.logo i{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 35%,var(--red2),var(--red));display:block;position:relative}
+.logo i::after{content:'';position:absolute;left:6px;right:6px;top:13px;height:3px;border-radius:2px;background:#fff;animation:talk 1.1s infinite}
+@keyframes talk{0%,100%{transform:scaleY(1)}40%{transform:scaleY(2.6)}70%{transform:scaleY(.6)}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:46px;padding:0 22px;border-radius:99px;font-weight:600;font-size:15px;white-space:nowrap;transition:transform .5s var(--ease),background .3s,box-shadow .3s,border-color .3s,opacity .3s}
+.btn.pri{background:var(--ink);color:#fff}
+.btn.pri:hover{background:var(--red);box-shadow:0 14px 30px -10px rgba(226,59,46,.6)}
+.btn.red{background:var(--red);color:#fff}
+.btn.red:hover{box-shadow:0 14px 30px -10px rgba(226,59,46,.7);transform:translateY(-2px)}
+.btn.gh{border:1px solid var(--ln);background:var(--pn)}
+.btn.gh:hover{border-color:#C9C2B5;transform:translateY(-2px)}
+.btn:active{transform:scale(.96)!important}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.btn .ar{transition:transform .4s var(--ease)}.btn:hover .ar{transform:translateX(4px)}
+.chip{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:99px;border:1px solid var(--ln);background:var(--pn);font-size:14px;font-weight:500;transition:background .25s,color .25s,border-color .25s,transform .4s var(--ease)}
+.chip:hover{transform:translateY(-2px);border-color:#C9C2B5}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.card{background:var(--pn);border:1px solid var(--ln);border-radius:24px}
+.dark{background:var(--ink);color:#E8EAEE;border-color:var(--ink)}
+pre,code{font-family:var(--m)}
+pre{font-size:13.5px;line-height:1.75;white-space:pre;overflow-x:auto}
+.k{color:#FF9B8A}.s{color:#B6E3A8}.c{color:#6B7684}.f{color:#9CC8FF}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:2px;background:var(--ln);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--red);border:4px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:grab;transition:transform .2s}
+input[type=range]::-webkit-slider-thumb:active{transform:scale(1.2)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--red);border:4px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+:focus-visible{outline:2px solid var(--red);outline-offset:3px;border-radius:8px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<!-- inline:base.css:end -->
+<style>
+body{min-height:100svh;overflow-x:hidden}
+.top{position:sticky;top:0;z-index:30;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:20px;padding:14px 28px;background:rgba(245,243,239,.82);backdrop-filter:blur(14px) saturate(1.4);border-bottom:1px solid var(--ln)}
+.top .l{display:flex;align-items:center;gap:14px}
+.top .l .sl{color:var(--mu2)}
+#proj{border:0;background:transparent;font:500 15px 'Inter Tight';width:150px;padding:6px 8px;border-radius:8px;transition:background .2s}
+#proj:hover,#proj:focus{background:var(--pn);outline:none}
+.steps{display:flex;gap:4px;position:relative;padding:4px;border-radius:99px;background:var(--pn);border:1px solid var(--ln)}
+.steps button{position:relative;z-index:1;white-space:nowrap;height:36px;padding:0 16px;border-radius:99px;font-size:14px;font-weight:500;color:var(--mu);transition:color .3s;display:flex;align-items:center;gap:8px}
+.steps button b{font:500 11px var(--m);width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--bg);color:var(--mu2);transition:background .3s,color .3s}
+.steps button.done b{background:var(--ok);color:#fff}
+.steps button.on{color:#fff}.steps button.on b{background:rgba(255,255,255,.18);color:#fff}
+.steps button[disabled]{opacity:.45;cursor:not-allowed}
+.pill-bg{position:absolute;top:4px;bottom:4px;border-radius:99px;background:var(--ink);transition:left .55s var(--ease),width .55s var(--ease);z-index:0}
+.top .r{display:flex;justify-content:flex-end;gap:10px;align-items:center}
+.saved{font:500 11px var(--m);letter-spacing:.1em;color:var(--ok);padding:6px 10px;border-radius:99px;background:rgba(22,163,74,.1);opacity:0;transition:opacity .4s}
+.saved.on{opacity:1}
+
+.app{display:grid;grid-template-columns:minmax(380px,520px) minmax(0,1fr);gap:40px;padding:36px 28px 60px;max-width:1360px;margin:0 auto}
+.stage{position:sticky;top:96px;align-self:start}
+.frame{position:relative;aspect-ratio:1}
+.frame canvas{position:absolute;inset:0;width:100%;height:100%}
+#cv-mesh{pointer-events:none;transition:opacity 1.2s}
+.empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:53%;gap:6px;text-align:center;color:var(--mu);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 18a15 17 0 1 1 0 34a15 17 0 1 1 0-34zM14 100c2-22 16-34 36-34s34 12 36 34' fill='none' stroke='%23D3CDC2' stroke-width='.6' stroke-dasharray='2 2'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+.hud{position:absolute;left:14px;top:14px;right:14px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+.hud span{padding:7px 12px;border-radius:99px;background:rgba(15,17,21,.82);color:#fff;font:500 11px var(--m);display:flex;align-items:center;gap:6px}
+.hud i{width:7px;height:7px;border-radius:50%;background:#4ADE80}
+.capt{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);max-width:88%;padding:10px 16px;border-radius:14px;background:var(--ink);color:#fff;font-size:14px;line-height:1.45;text-align:center;opacity:0;transition:opacity .3s}
+.capt.on{opacity:1}
+.capt w{opacity:.35;transition:opacity .15s}.capt w.on{opacity:1;color:#FFB4A3}
+.meters{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.meters div{font:500 11px var(--m);color:var(--mu2);letter-spacing:.08em}
+.meters i{display:block;height:5px;border-radius:3px;background:var(--ln);margin-top:7px;overflow:hidden}
+.meters b{display:block;height:100%;background:var(--red);width:0}
+.facts{display:flex;justify-content:space-between;margin-top:14px;font:500 12px var(--m);color:var(--mu2)}
+
+.panel{position:relative;min-width:0;min-height:640px;overflow-x:clip;overflow-clip-margin:12px}
+.view{position:absolute;inset:0 0 auto 0;opacity:0;transform:translateX(40px);filter:blur(6px);pointer-events:none;transition:opacity .35s ease,transform .5s var(--ease),filter .35s}
+.view.on{position:relative;opacity:1;transform:none;filter:none;pointer-events:auto;transition:opacity .6s var(--ease) .15s,transform .8s var(--ease) .15s,filter .6s .15s}
+.view.left{transform:translateX(-40px)}
+.view h1{font-size:clamp(40px,4.4vw,64px);font-weight:800;margin:12px 0 14px}
+.view>p.mu{font-size:17px;max-width:560px}
+.nav{display:flex;justify-content:space-between;margin-top:34px;padding-top:24px;border-top:1px solid var(--ln)}
+
+#drop{margin-top:26px;border:2px dashed #D3CDC2;border-radius:24px;padding:40px;text-align:center;background:var(--pn);cursor:pointer;transition:border-color .3s,transform .5s var(--ease),background .3s}
+#drop:hover,#drop.over{border-color:var(--red);background:#FFF7F4}
+#drop.over{transform:scale(1.015)}
+.plus{width:62px;height:62px;border-radius:50%;background:var(--red);color:#fff;font-size:30px;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 14px 28px -12px rgba(226,59,46,.7);transition:transform .5s var(--ease)}
+#drop:hover .plus{transform:rotate(90deg)}
+.cast{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-top:16px}
+.cast button{aspect-ratio:1;border-radius:20px;overflow:hidden;background:#fff;border:2px solid transparent;transition:transform .5s var(--ease),border-color .3s,box-shadow .3s;position:relative}
+.cast button:hover{transform:translateY(-4px);box-shadow:0 16px 30px -18px rgba(0,0,0,.4)}
+.cast button.on{border-color:var(--red)}
+.cast img{width:100%;height:100%;object-fit:cover;display:block}
+.cast span{position:absolute;left:0;right:0;bottom:0;padding:16px 6px 6px;font:500 11px var(--m);color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.55));text-transform:capitalize}
+
+.gates{margin-top:24px}
+.gate{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:14px;align-items:center;padding:16px 0;border-bottom:1px solid var(--ln);opacity:.35;transform:translateY(8px);transition:opacity .5s,transform .6s var(--ease)}
+.gate.seen{opacity:1;transform:none}
+.gate .ic{flex:none;width:30px;height:30px;border-radius:50%;background:var(--ln);display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:700;transition:background .3s,transform .4s var(--ease)}
+.gate[data-s=pass] .ic{background:var(--ok)}
+.gate .ic svg{display:block}
+.gate .ic .draw{stroke-dasharray:24;stroke-dashoffset:24;animation:tick .45s .05s var(--ease) forwards}
+@keyframes tick{to{stroke-dashoffset:0}}
+.gate[data-s=fail] .ic{background:var(--warn)}
+.gate[data-s=run] .ic{background:var(--red);animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(226,59,46,.35)}50%{box-shadow:0 0 0 9px rgba(226,59,46,0)}}
+.gate b{display:block;font-weight:600}.gate em{display:block;font-style:normal;font:400 12.5px var(--m);color:var(--mu2);margin-top:2px}
+.gate .v{min-width:150px;text-align:right;font:500 13px var(--m);font-variant-numeric:tabular-nums;color:var(--mu);transition:opacity .3s}
+.gate .v:empty{opacity:0}
+.note{margin-top:20px;padding:16px 18px;border-radius:16px;background:#FFF6EC;border:1px solid #F3DFC4;font-size:14px;color:#6B4E1F;display:none}
+.note.on{display:block}
+
+.sl{display:grid;grid-template-columns:repeat(2,1fr);gap:26px 32px;margin-top:28px}
+.sl label .row{display:flex;justify-content:space-between;margin-bottom:12px;font-size:14.5px;font-weight:500}
+.sl label .row span:last-child{font:500 13px var(--m);color:var(--mu)}
+.sw{display:flex;gap:10px;margin-top:12px}
+.sw button{width:44px;height:44px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--ln);transition:transform .4s var(--ease),box-shadow .3s}
+.sw button:hover{transform:scale(1.08)}
+.sw button.on{box-shadow:0 0 0 2px var(--red)}
+.group{margin-top:30px}
+.soon{margin-top:30px;padding:18px 20px;border-radius:18px;border:1px dashed #D3CDC2;display:flex;gap:16px;align-items:center}
+.soon .lbl{color:var(--red)}
+
+.field{display:block;margin-top:22px}
+.field>span{display:block;font-size:14px;font-weight:500;margin-bottom:8px}
+select,textarea{width:100%;border:1px solid var(--ln);background:var(--pn);border-radius:14px;padding:12px 14px;font-size:15px;transition:border-color .2s,box-shadow .2s}
+select:focus,textarea:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 4px rgba(15,17,21,.06)}
+textarea{min-height:96px;resize:vertical;line-height:1.5}
+.row2{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.vmsg{margin-top:12px;font:400 12.5px var(--m);color:var(--mu2)}
+
+.sum{margin-top:24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.sum div{min-width:0}
+.sum div{padding:16px;border-radius:18px;background:var(--pn);border:1px solid var(--ln)}
+.sum small{display:block;font:500 10.5px var(--m);letter-spacing:.12em;text-transform:uppercase;color:var(--mu2)}
+.sum b{display:block;font:700 20px var(--d);letter-spacing:-.02em;margin-top:6px;text-transform:capitalize;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.code{margin-top:18px;border-radius:22px;overflow:hidden}
+.code .bar{display:flex;align-items:center;gap:6px;padding:10px 12px;border-bottom:1px solid #22262E}
+.code .bar button{height:30px;padding:0 12px;border-radius:99px;font:500 12px var(--m);color:#9AA1AC;transition:background .2s,color .2s}
+.code .bar button.on{background:#22262E;color:#fff}
+.code .bar .cp{margin-left:auto;color:#FF9B8A}
+.code{min-width:0;max-width:100%}
+.code pre{padding:18px 20px;color:#E6E8EB;min-height:150px;white-space:pre-wrap;overflow-wrap:anywhere}
+.done{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.done i{position:absolute;width:10px;height:14px;border-radius:3px;opacity:0}
+
+@media (max-width:960px){
+ .top{grid-template-columns:1fr auto;padding:12px 16px}
+ .top .mid{grid-column:1/-1;grid-row:2;overflow-x:auto;scrollbar-width:none}
+ .steps{width:max-content}
+ .steps button{padding:0 12px}
+ .steps button .t{display:none}
+ .steps button.on .t{display:inline}
+ #proj,.top .l .sl,.saved{display:none}
+ .app{grid-template-columns:1fr;padding:18px 16px 40px;gap:24px}
+ .stage{position:relative;top:0;width:min(320px,100%);margin:0 auto}
+ .panel{min-height:0}
+ .cast{grid-template-columns:repeat(3,1fr)}
+ .sl{grid-template-columns:1fr}
+ .sum{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .nav .btn{flex:1}
+ .nav{gap:10px}
+}
+</style>
+<!-- inline:clean-controls.css:start -->
+<style>
+/* clean-controls: macOS-style overlay scrollbars and a custom select. Pair with clean-controls.js.
+   Theme by setting these on :root or any wrapper. */
+:root {
+  --cc-ink: #0F1115;
+  --cc-muted: #5B6270;
+  --cc-panel: #FFFFFF;
+  --cc-line: #E4E0D8;
+  --cc-hover: #F3F0EA;
+  --cc-accent: #E23B2E;
+  --cc-radius: 14px;
+  --cc-thumb: rgba(15, 17, 21, .24);
+  --cc-thumb-hover: rgba(15, 17, 21, .42);
+  --cc-thumb-drag: rgba(15, 17, 21, .6);
+  --cc-ease: cubic-bezier(.22, 1, .36, 1);
+}
+
+/* Page scrollbar: native bar hidden only once the JS overlay is live. */
+html.cc-ready { scrollbar-width: none; }
+html.cc-ready::-webkit-scrollbar { width: 0; height: 0; }
+
+.cc-sb { position: fixed; top: 0; right: 0; z-index: 2147483000; width: 12px; height: 100vh; padding: 3px; opacity: 0; transition: opacity .28s var(--cc-ease); }
+.cc-sb[data-active="true"], .cc-sb:hover { opacity: 1; }
+.cc-sb[data-hidden="true"] { display: none; }
+.cc-sb-thumb { width: 5px; margin-left: auto; border-radius: 999px; background: var(--cc-thumb); transition: background-color .28s var(--cc-ease), width .28s var(--cc-ease); will-change: transform; }
+.cc-sb:hover .cc-sb-thumb { width: 7px; background: var(--cc-thumb-hover); }
+.cc-sb[data-dragging="true"] .cc-sb-thumb { width: 7px; background: var(--cc-thumb-drag); transition: background-color .18s var(--cc-ease); }
+
+/* Inner scroll areas: thin, transparent track, thumb only while hovered. */
+* { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+*:hover { scrollbar-color: var(--cc-thumb) transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; background: transparent; }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-thumb { border: 3px solid transparent; border-radius: 999px; background: transparent; background-clip: padding-box; }
+*:hover::-webkit-scrollbar-thumb { background-color: var(--cc-thumb); }
+::-webkit-scrollbar-thumb:hover { background-color: var(--cc-thumb-hover); }
+::-webkit-scrollbar-button { display: none; }
+
+/* Custom select. The native <select> stays in the DOM (hidden) as the source of truth for forms. */
+.cc-select { position: relative; display: block; width: 100%; font: inherit; }
+.cc-select > select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
+.cc-trigger { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0 14px; border: 1px solid var(--cc-line); border-radius: var(--cc-radius); background: var(--cc-panel); color: var(--cc-ink); font: inherit; cursor: pointer; transition: border-color .2s, box-shadow .2s; }
+.cc-trigger:hover { border-color: color-mix(in srgb, var(--cc-ink) 22%, var(--cc-line)); }
+.cc-trigger:focus-visible, .cc-select[data-open="true"] .cc-trigger { border-color: var(--cc-ink); box-shadow: 0 0 0 4px color-mix(in srgb, var(--cc-ink) 8%, transparent); }
+.cc-trigger[aria-disabled="true"] { opacity: .5; cursor: not-allowed; }
+.cc-value { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cc-value[data-placeholder="true"] { color: var(--cc-muted); }
+.cc-chev { width: 10px; height: 10px; flex: none; border-right: 1.6px solid currentColor; border-bottom: 1.6px solid currentColor; transform: translateY(-2px) rotate(45deg); opacity: .55; transition: transform .3s var(--cc-ease); }
+.cc-select[data-open="true"] .cc-chev { transform: translateY(2px) rotate(225deg); }
+
+.cc-list { position: fixed; z-index: 2147483001; max-height: 300px; overflow: auto; overscroll-behavior: contain; margin: 0; padding: 6px; list-style: none; border: 1px solid var(--cc-line); border-radius: var(--cc-radius); background: var(--cc-panel); color: var(--cc-ink); box-shadow: 0 24px 48px -18px rgba(15, 17, 21, .28), 0 2px 6px rgba(15, 17, 21, .06); opacity: 0; transform: translateY(-6px) scale(.98); transform-origin: top center; pointer-events: none; transition: opacity .18s var(--cc-ease), transform .26s var(--cc-ease); }
+.cc-list[data-up="true"] { transform-origin: bottom center; transform: translateY(6px) scale(.98); }
+.cc-list[data-open="true"] { opacity: 1; transform: none; pointer-events: auto; }
+.cc-opt { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: calc(var(--cc-radius) - 6px); cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cc-opt[data-active="true"] { background: var(--cc-hover); }
+.cc-opt[aria-selected="true"] { font-weight: 600; }
+.cc-opt[aria-selected="true"]::after { content: ""; width: 5px; height: 9px; margin-left: auto; flex: none; border-right: 2px solid var(--cc-accent); border-bottom: 2px solid var(--cc-accent); transform: rotate(45deg) translate(-2px, -1px); }
+.cc-opt[aria-disabled="true"] { opacity: .4; cursor: default; }
+.cc-group { padding: 10px 12px 4px; font-size: .78em; letter-spacing: .08em; text-transform: uppercase; color: var(--cc-muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  .cc-sb, .cc-sb-thumb, .cc-list, .cc-chev, .cc-trigger { transition: none; }
+}
+</style>
+<!-- inline:clean-controls.css:end -->
+</head>
+<body>
+<header class="top">
+ <div class="l"><a class="logo" href="index.html"><i></i>live-avatar-sdk</a><span class="sl">/</span><input id="proj" value="Support agent" aria-label="Project name"></div>
+ <div class="mid"><nav class="steps" id="steps" aria-label="Steps">
+  <span class="pill-bg" id="pill"></span>
+  <button data-i="0"><b>1</b><span class="t">Photo</span></button>
+  <button data-i="1"><b>2</b><span class="t">Face check</span></button>
+  <button data-i="2"><b>3</b><span class="t">Look</span></button>
+  <button data-i="3"><b>4</b><span class="t">Voice</span></button>
+  <button data-i="4"><b>5</b><span class="t">Publish</span></button>
+ </nav></div>
+ <div class="r"><span class="saved" id="saved">SAVED LOCALLY</span><a class="btn gh" href="docs.html" style="height:40px">Docs</a></div>
+</header>
+
+<main class="app">
+ <aside class="stage">
+  <div class="frame" id="frame">
+   <canvas id="cv" width="1000" height="1000"></canvas>
+   <canvas id="cv-mesh" width="1000" height="1000"></canvas>
+   <div class="empty" id="empty"><div class="d" style="font-size:26px;font-weight:800;color:var(--ink)">Your avatar appears here</div><div style="font-size:14px">Pick a portrait to start</div></div>
+   <div class="hud"><span><i></i><em style="font-style:normal" id="h-name">no avatar yet</em></span><span id="h-mode">idle</span></div>
+   <div class="capt" id="capt"></div>
+  </div>
+  <div class="meters"><div>OPEN<i><b id="m-o"></b></i></div><div>ROUND<i><b id="m-r"></b></i></div><div>WIDE<i><b id="m-w"></b></i></div></div>
+  <div class="facts"><span id="f-fps">60 fps</span><span id="f-ms">1.0 ms / frame</span><span>0 bytes uploaded</span></div>
+ </aside>
+
+ <section class="panel" id="panel">
+  <!-- 1 photo -->
+  <div class="view on" data-v="0">
+   <div class="lbl">Step 1 of 5 · Photo</div>
+   <h1 class="d">Start with one portrait.</h1>
+   <p class="mu">Use your own photo or one from the cast. Either way it stays in this tab: detection, cropping and rendering all run on your device.</p>
+   <div id="drop" role="button" tabindex="0" aria-label="Choose a photo">
+    <div class="plus">+</div>
+    <div class="d" style="font-size:26px;font-weight:800;margin-top:14px">Drop a photo, or tap to choose</div>
+    <div class="mu" style="font-size:14px;margin-top:6px">Face the camera, lips closed, shoulders in frame. JPG or PNG.</div>
+    <input type="file" accept="image/*" id="file" hidden>
+   </div>
+   <div class="lbl" style="margin-top:30px">Or start from the cast</div>
+   <div class="cast" id="cast"></div>
+   <div class="nav"><span></span><button class="btn pri" id="n0" disabled>Check the face <span class="ar">&rarr;</span></button></div>
+  </div>
+
+  <!-- 2 check -->
+  <div class="view" data-v="1">
+   <div class="lbl">Step 2 of 5 · Face check</div>
+   <h1 class="d">Does this face work?</h1>
+   <p class="mu">MediaPipe finds 478 landmarks in this tab, then a quality gate checks the photo. The model downloads once, about 4 MB.</p>
+   <div class="gates" id="gates">
+    <div class="gate" data-k="load"><span class="ic"></span><div><b>Face model ready</b><em>MediaPipe Face Landmarker, CPU</em></div><span class="v"></span></div>
+    <div class="gate" data-k="one"><span class="ic"></span><div><b>Exactly one face</b><em>Group photos are refused</em></div><span class="v"></span></div>
+    <div class="gate" data-k="size"><span class="ic"></span><div><b>Face large enough</b><em>At least 110 px across the cheeks</em></div><span class="v"></span></div>
+    <div class="gate" data-k="lips"><span class="ic"></span><div><b>Lips closed</b><em>The renderer opens the mouth itself</em></div><span class="v"></span></div>
+    <div class="gate" data-k="level"><span class="ic"></span><div><b>Head level</b><em>Under 14 degrees of tilt</em></div><span class="v"></span></div>
+    <div class="gate" data-k="crop"><span class="ic"></span><div><b>Crown-to-shoulders crop</b><em>768 x 768, the v1 frame</em></div><span class="v"></span></div>
+   </div>
+   <div class="note" id="note"></div>
+   <div class="nav"><button class="btn gh" data-back>&larr; Back</button><button class="btn pri" id="n1" disabled>Tune the look <span class="ar">&rarr;</span></button></div>
+  </div>
+
+  <!-- 3 look -->
+  <div class="view" data-v="2">
+   <div class="lbl">Step 3 of 5 · Look</div>
+   <h1 class="d">Tune how it moves.</h1>
+   <p class="mu">Every change shows on the next frame. These values are saved in the preview file.</p>
+   <div class="sl" id="sliders"></div>
+   <div class="group"><div style="font-size:14.5px;font-weight:500">Backdrop <span class="m mu" style="font-size:12.5px;font-weight:400">· none keeps it transparent</span></div><div class="sw" id="bgs"></div></div>
+   <div class="row2" style="margin-top:24px"><button class="chip on" id="prev-idle">Idle preview</button><button class="chip" id="prev-talk">Talking preview</button><button class="chip" id="reset">Reset</button></div>
+   <div class="soon"><span class="lbl">Coming in v1.x</span><span class="mu" style="font-size:14px">Mix-and-match traits: skin, eyes, brows, hair, glasses and outfit layered on the same face.</span></div>
+   <div class="nav"><button class="btn gh" data-back>&larr; Back</button><button class="btn pri" data-next>Pick a voice <span class="ar">&rarr;</span></button></div>
+  </div>
+
+  <!-- 4 voice -->
+  <div class="view" data-v="3">
+   <div class="lbl">Step 4 of 5 · Voice</div>
+   <h1 class="d">Give it something to say.</h1>
+   <p class="mu">Here we use your browser's own voices. In your app, pass any audio: OpenAI, ElevenLabs, Kokoro or an MP3.</p>
+   <label class="field"><span>Voice</span><select id="voice"><option value="">Browser default</option></select></label>
+   <label class="field"><span>Line</span><textarea id="line">Hi, I'm your support agent. Your instalment is due on the 5th. Want me to set a reminder?</textarea></label>
+   <label class="field"><span style="display:flex;justify-content:space-between">Speed <span class="m mu" id="rate-v">1.0x</span></span><input type="range" id="rate" min=".7" max="1.4" step=".05" value="1"></label>
+   <div class="row2"><button class="btn red" id="speak">&#9654; Speak</button><button class="btn gh" id="mic">Use my mic</button></div>
+   <div class="vmsg" id="vmsg">Browser voices are timed from the words. Your mic is analysed live by a Web Audio FFT, like real TTS audio would be.</div>
+   <div class="nav"><button class="btn gh" data-back>&larr; Back</button><button class="btn pri" data-next>Publish <span class="ar">&rarr;</span></button></div>
+  </div>
+
+  <!-- 5 publish -->
+  <div class="view" data-v="4">
+   <div class="lbl">Step 5 of 5 · Publish</div>
+   <h1 class="d"><span id="p-name">Priya</span> is ready to talk.</h1>
+   <p class="mu">The code below puts a built-in avatar on your site. The download is a preview file that the SDK does not load yet.</p>
+   <div class="sum"><div><small>Avatar</small><b id="s-name">priya</b></div><div><small>File size</small><b id="s-size">-</b></div><div><small>Voice</small><b id="s-voice">Default</b></div><div><small>Frame</small><b>768 px</b></div></div>
+   <div class="code dark" id="codebox"><div class="bar"><button class="on" data-t="0">React</button><button data-t="1">Vanilla</button><button data-t="2">Script tag</button><button class="cp" id="cp">Copy</button></div><pre id="code"></pre></div>
+   <div class="row2" style="margin-top:20px"><button class="btn red" id="dl">Download preview <span class="ar">&darr;</span></button><button class="btn gh" id="replay">&#9654; Hear it again</button></div>
+   <div class="nav"><button class="btn gh" data-back>&larr; Back</button><a class="btn pri" href="docs.html">Read the docs <span class="ar">&rarr;</span></a></div>
+  </div>
+ </section>
+</main>
+<div class="done" id="confetti" aria-hidden="true"></div>
+
+<!-- inline:renderer.js:start -->
+<script>
+// Shared live-avatar renderer for the landing concepts. Canvas 2D warp of one portrait.
+(() => {
+  const A = 'faces/';
+  const FACES = [
+    ['priya', 'priya'], ['lukas', 'lukas'], ['amara', 'amara'], ['wei', 'wei'], ['camila', 'camila'], ['omar', 'omar'],
+  ];
+  // Measured with MediaPipe FaceLandmarker on each portrait: lip = inner-lip midline corner to corner, m = [_, _, chin y].
+  const MP = {
+    priya: { m: [.5009, .6019, .6960], lip: [[.4402, .5945], [.4504, .5964], [.4592, .5978], [.4711, .5992], [.4851, .6007], [.5009, .6019], [.5165, .6011], [.5303, .5995], [.5415, .5981], [.5499, .5967], [.5599, .5950]], e: [[.4278, .4509], [.5725, .4510]], ew: .0365, eh: .0169 },
+    lukas: { m: [.4998, .6036, .7062], lip: [[.4421, .5968], [.4514, .5986], [.4600, .5998], [.4715, .6009], [.4847, .6024], [.4998, .6036], [.5151, .6027], [.5285, .6009], [.5395, .5996], [.5479, .5983], [.5572, .5967]], e: [[.4299, .4490], [.5702, .4482]], ew: .0345, eh: .0153 },
+    amara: { m: [.5011, .6030, .6923], lip: [[.4411, .5943], [.4514, .5964], [.4598, .5981], [.4713, .5998], [.4851, .6016], [.5011, .6030], [.5171, .6020], [.5308, .5999], [.5417, .5980], [.5499, .5963], [.5602, .5944]], e: [[.4258, .4511], [.5737, .4528]], ew: .0363, eh: .0171 },
+    wei: { m: [.5005, .6031, .6897], lip: [[.4477, .5963], [.4568, .5981], [.4643, .5995], [.4745, .6007], [.4865, .6020], [.5005, .6031], [.5146, .6022], [.5267, .6005], [.5364, .5990], [.5439, .5977], [.5530, .5960]], e: [[.4247, .4492], [.5737, .4485]], ew: .0333, eh: .0171 },
+    camila: { m: [.4999, .6024, .6946], lip: [[.4411, .5951], [.4511, .5969], [.4597, .5982], [.4711, .5995], [.4846, .6010], [.4999, .6024], [.5153, .6015], [.5290, .5999], [.5402, .5985], [.5486, .5973], [.5586, .5956]], e: [[.4277, .4505], [.5739, .4507]], ew: .0347, eh: .0163 },
+    omar: { m: [.5007, .6052, .7052], lip: [[.4427, .5991], [.4522, .6006], [.4607, .6016], [.4721, .6026], [.4855, .6040], [.5007, .6052], [.5158, .6042], [.5290, .6023], [.5397, .6010], [.5478, .6000], [.5573, .5986]], e: [[.4305, .4468], [.5696, .4462]], ew: .0355, eh: .0167 },
+  };
+  const IMG = {};
+  FACES.forEach(([n, id]) => { const i = new Image(); i.src = A + id + '.webp'; IMG[n] = i; });
+  const ready = i => !!i && i.width > 0 && i.complete !== false && (i.naturalWidth === undefined || i.naturalWidth > 0);
+
+  const clamp = (x, a, b) => x < a ? a : x > b ? b : x;
+  const ramp = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  // Mouth shaping ported from packages/sdk/src/audio/shape.ts and face/deform.ts.
+  const SH = { jawGain: .6, jawPow: 1.5, accGain: 2.4, accOff: .18, accBoost: .3, voiced: .05, hold: .14, holdS: .32, rise: .045, fall: .11, shapeTau: .045, lipGain: 2.5, closeTimed: .05 };
+  const DROP = .28, LIFT = .25, PULL_IN = .03, WIDE = .2, ROUND = .4;
+  const SWAP = .75;
+
+  class Face {
+    constructor(cv, name, opts = {}) {
+      this.cv = cv; this.g = cv.getContext('2d'); this.name = name; this.cur = name; this.prev = null; this.xf = 1;
+      this.look = { open: 1, round: 1, wide: 1, motion: 1, blink: 1 };
+      this.bg = opts.bg || null; this.fade = opts.fade === undefined ? .2 : opts.fade;
+      this.t = Math.random() * 9; this.jaw = 0; this.wd = 0; this.rd = 0;
+      this.fast = 0; this.slow = 0; this.shp = 0; this.since = Infinity;
+      this.gx = 0; this.gy = 0; this.tx = 0; this.ty = 0;
+      this.bt = 1 + Math.random() * 2; this.bk = 0;
+    }
+    get o() { return this.jaw; } get r() { return this.rd; } get w() { return this.wd; }
+    gaze(x, y) { this.tx = clamp(x, -1, 1); this.ty = clamp(y, -1, 1); }
+    shape(o, r, w, dt) {
+      const fg = k => 1 - Math.pow(1 - k, dt * 60), tg = tau => 1 - Math.exp(-dt / tau);
+      this.fast += (o - this.fast) * fg(.5); this.slow += (o - this.slow) * fg(.04);
+      // Audio input gets the SDK's stress accent and between-syllable hold; timed visemes already carry their closures.
+      const acc = this.audio ? Math.min(1, SH.accGain * Math.max(0, this.fast - this.slow - SH.accOff)) : 0;
+      const voiced = o > SH.voiced;
+      this.since = voiced ? 0 : this.since + dt;
+      const hold = this.audio && this.since < SH.holdS ? SH.hold : 0;
+      const tgt = Math.max(Math.min(1, SH.jawGain * Math.pow(o, SH.jawPow) * (1 + SH.accBoost * acc)), hold);
+      this.jaw += (tgt - this.jaw) * tg(tgt > this.jaw ? SH.rise : this.audio ? SH.fall : SH.closeTimed);
+      const ww = voiced ? w : .5, rr = voiced ? r : .5;
+      const lt = clamp(.24 * (ww - .45) - .4 * (rr - .7), -.2, .15);
+      this.shp += (lt - this.shp) * tg(SH.shapeTau);
+      const lip = Math.max(-.2, ramp(.04, .3, this.jaw) * this.shp - .06 * this.jaw);
+      this.wd = Math.max(0, lip) * SH.lipGain; this.rd = Math.max(0, -lip) * SH.lipGain;
+    }
+    lid(g, im, s, ex, ey, ew, eh, b) {
+      const W = this.cv.width, cw = Math.max(1, Math.round(W / 500));
+      for (let x = ex - ew; x < ex + ew; x += cw) {
+        const d = (x + cw / 2 - ex) / ew, f = Math.sqrt(Math.max(0, 1 - d * d));
+        const top = ey - eh * f * 1.05, cov = eh * f * 1.95 * b;
+        if (cov < .8) continue;
+        g.drawImage(im, x * s, (top - eh * .55) * s, cw * s, eh * .55 * s, x, top, cw + .6, cov);
+        g.fillStyle = 'rgba(38,24,22,.65)'; g.fillRect(x, top + cov - W / 900, cw + .6, W / 650);
+      }
+    }
+    mouth(g, im, s, F, W, H) {
+      const L = this.look, jaw = Math.min(1.3, this.jaw * L.open), wd = this.wd * L.wide, rd = this.rd * L.round;
+      // Lip line: the measured inner-lip midline (corner to corner) when present, else a flat line at m.
+      const lp = F.lip ? F.lip.map(([x, y]) => [x * W, y * H]) : null;
+      const x0 = lp ? lp[0][0] : (F.m[0] - (F.rx || .06)) * W, x1 = lp ? lp[lp.length - 1][0] : (F.m[0] + (F.rx || .06)) * W;
+      const base = x => {
+        if (!lp) return F.m[1] * H;
+        if (x <= lp[0][0]) { const [a, b] = lp; return a[1] + (x - a[0]) * (b[1] - a[1]) / (b[0] - a[0]); }
+        for (let i = 1; i < lp.length; i++) if (x <= lp[i][0]) { const a = lp[i - 1], b = lp[i]; return a[1] + (x - a[0]) * (b[1] - a[1]) / (b[0] - a[0]); }
+        const a = lp[lp.length - 2], b = lp[lp.length - 1]; return b[1] + (x - b[0]) * (b[1] - a[1]) / (b[0] - a[0]);
+      };
+      const mx = (x0 + x1) / 2, my = base(mx), bot = F.m[2] * H, hx0 = (x1 - x0) / 2, mw = 2 * hx0;
+      const hx = hx0 * (1 - 2 * PULL_IN * jaw + 2 * WIDE * wd - ROUND * rd), squeeze = 1 - ROUND * rd;
+      const dn = DROP * mw * jaw * squeeze, up = LIFT * DROP * mw * jaw * squeeze, gap = dn + up;
+      if (gap < .4) return;
+      const cw = Math.max(2, Math.round(W / 300)), cols = [];
+      for (let x = mx - hx; x < mx + hx; x += cw) {
+        const d = (x + cw / 2 - mx) / hx, f = Math.pow(Math.max(0, 1 - d * d), .6);
+        cols.push([x, up * f, dn * f, base(x + cw / 2)]);
+      }
+      const loop = () => {
+        g.beginPath(); g.moveTo(mx - hx, base(mx - hx));
+        cols.forEach(([x, u, , y]) => g.lineTo(x + cw / 2, y - u));
+        g.lineTo(mx + hx, base(mx + hx));
+        for (let i = cols.length - 1; i >= 0; i--) g.lineTo(cols[i][0] + cw / 2, cols[i][3] + cols[i][2]);
+        g.closePath();
+      };
+      const ell = (cx, cy, rx, ry, inner, outer, core, a) => {
+        if (a <= 0 || rx <= 0 || ry <= 0) return;
+        g.save(); g.globalAlpha = a; g.translate(cx, cy); g.scale(1, ry / rx);
+        const gr = g.createRadialGradient(0, 0, 0, 0, 0, rx);
+        gr.addColorStop(0, inner); gr.addColorStop(core, inner); gr.addColorStop(1, outer);
+        g.fillStyle = gr; g.beginPath(); g.arc(0, 0, rx, 0, Math.PI * 2); g.fill(); g.restore();
+      };
+      const uy = my - up, dy = my + dn;
+      g.save(); loop(); g.fillStyle = '#2A1013'; g.fill(); g.clip();
+      ell(mx, uy, .62 * 2 * hx, Math.min(.012 * mw, .4 * gap), 'rgba(8,2,3,1)', 'rgba(8,2,3,0)', .2, .22);
+      const veil = .75 * (1 - Math.round(ramp(.05 * mw, .2 * mw, gap) * 10) / 10);
+      const mix = (a, b, k) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * k)).join(',')})`;
+      const cav = [42, 16, 19];
+      ell(mx, dy - .12 * gap, .34 * 2 * hx, .42 * gap, mix([156, 72, 82], cav, veil), mix([104, 44, 52], cav, veil), .7, .9 * ramp(.1 * mw, .22 * mw, gap));
+      const lt = ramp(.2 * mw, .34 * mw, gap) * .7;
+      if (lt > 0) { const sh = Math.min(.03 * mw, .18 * gap); ell(mx, dy, .26 * 2 * hx, sh * 2, '#BDB2A4', '#9C9183', .5, lt); }
+      const ta = ramp(.03 * mw, .075 * mw, gap);
+      if (ta > 0) { const shown = Math.min(.15 * mw, .5 * gap), drop = .3 * shown; ell(mx, uy + drop, .4 * 2 * hx, shown - drop, '#D6CBBC', '#A99D8D', .55, ta); }
+      g.restore();
+      loop(); g.strokeStyle = `rgba(58,22,26,${.25 * ramp(0, .03 * mw, gap)})`; g.lineWidth = .05 * mw; g.stroke();
+      cols.forEach(([x, u, d, yb]) => {
+        const top = yb - .045 * H;
+        if (d >= .5) for (let y = bot; y >= yb + d; y -= cw) g.drawImage(im, x * s, (y - d * (bot - y) / (bot - yb)) * s, cw * s, cw * s, x, y, cw, cw + .6);
+        if (u >= .5) for (let y = top; y <= yb - u; y += cw) g.drawImage(im, x * s, (y + u * (y - top) / (yb - top)) * s, cw * s, cw * s, x, y, cw, cw + .6);
+      });
+    }
+    paint(g, name, W, H, B, k) {
+      const im = IMG[name], F = MP[name];
+      if (!ready(im) || !F) return;
+      const s = (im.naturalWidth || im.width) / W, m = this.look.motion, t = this.t, O = Math.min(1.3, this.jaw * this.look.open);
+      const tilt = (Math.sin(t * .6) * .012 + Math.sin(t * 1.7) * .004) * m + O * .012 * m + this.gx * .03;
+      const dy = (Math.sin(t * 1.1) * .004 + O * .008) * m * H + this.gy * .012 * H;
+      g.save();
+      g.translate(W / 2, H * 1.02); g.rotate(tilt); if (k !== 1) g.scale(k, k);
+      g.transform(1 - Math.abs(this.gx) * .015, 0, -this.gx * .035, 1, this.gx * .014 * W, 0);
+      g.translate(-W / 2, -H * 1.02 + dy);
+      g.drawImage(im, 0, 0, W, H);
+      if (B > 0) F.e.forEach(([ex, ey]) => this.lid(g, im, s, ex * W, ey * H, (F.ew || .036) * W, (F.eh || .015) * H, B));
+      this.mouth(g, im, s, F, W, H);
+      g.restore();
+    }
+    draw(dt, o, r, w) {
+      const g = this.g, W = this.cv.width, H = this.cv.height, L = this.look;
+      this.t += dt;
+      this.shape(o || 0, r === undefined ? .5 : r, w === undefined ? .5 : w, Math.min(dt, .1));
+      const kg = 1 - Math.exp(-dt * 6);
+      this.gx += (this.tx - this.gx) * kg; this.gy += (this.ty - this.gy) * kg;
+      if (this.name !== this.cur) { this.prev = ready(IMG[this.cur]) ? this.cur : null; this.cur = this.name; this.xf = 0; }
+      if (this.xf < 1 && ready(IMG[this.cur])) this.xf = Math.min(1, this.xf + dt / SWAP);
+      this.bt -= dt * L.blink;
+      if (this.bt <= 0 && !this.bk) { this.bk = 1e-4; this.bt = 2.2 + Math.random() * 3.8; }
+      let B = 0;
+      if (this.bk) { this.bk += dt; const p = this.bk / .17; B = p < .45 ? p / .45 : Math.max(0, 1 - (p - .45) / .55); if (p >= 1) this.bk = 0; }
+      g.clearRect(0, 0, W, H);
+      if (this.xf >= 1 || !this.prev) {
+        if (this.xf >= 1) this.prev = null;
+        if (this.xf >= 1) this.paint(g, this.cur, W, H, B, 1);
+        else { const p = this.xf * this.xf * (3 - 2 * this.xf); this.layer(g, this.cur, W, H, B, .96 + .04 * p, p); }
+      } else {
+        const p = this.xf * this.xf * (3 - 2 * this.xf);
+        this.layer(g, this.prev, W, H, B, 1 + .03 * p, 1 - p);
+        this.layer(g, this.cur, W, H, B, .96 + .04 * p, p);
+      }
+      if (this.fade > 0) {
+        g.save(); g.globalCompositeOperation = 'destination-in';
+        const fg = g.createLinearGradient(0, H * (1 - this.fade), 0, H);
+        fg.addColorStop(0, 'rgba(0,0,0,1)'); fg.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = fg; g.fillRect(0, 0, W, H); g.restore();
+      }
+      if (this.bg) {
+        g.save(); g.globalCompositeOperation = 'destination-over';
+        const bg = g.createLinearGradient(0, 0, 0, H);
+        bg.addColorStop(0, this.bg[0]); bg.addColorStop(1, this.bg[1]);
+        g.fillStyle = bg; g.fillRect(0, 0, W, H); g.restore();
+      }
+    }
+    layer(g, name, W, H, B, k, a) {
+      if (a <= .002) return;
+      const off = this.off || (this.off = document.createElement('canvas'));
+      if (off.width !== W || off.height !== H) { off.width = W; off.height = H; }
+      const og = off.getContext('2d'); og.clearRect(0, 0, W, H);
+      this.paint(og, name, W, H, B, k);
+      g.save(); g.globalAlpha = a; g.drawImage(off, 0, 0); g.restore();
+    }
+  }
+
+  const sim = t => {
+    const syl = Math.pow(Math.max(0, Math.sin(t * 8.2)), 1.4);
+    const ph = (Math.sin(t * .9) + Math.sin(t * 2.3) * .5) > -.35 ? 1 : 0;
+    return { o: syl * ph * .8, r: .45 + .3 * Math.sin(t * 3.1), w: .45 + .3 * Math.cos(t * 2.6) };
+  };
+
+  // Letter-level visemes. o is raw loudness-like openness (the jaw curve in shape() maps it), r/w feed the lip-shape target.
+  const V = {
+    a: [1, .7, .45, 1.6], e: [.78, .35, .95, 1.4], i: [.68, .3, 1, 1.3], o: [.88, 1.15, .3, 1.6], u: [.6, 1.2, .25, 1.4],
+    ee: [.66, .3, 1.05, 1.6], oo: [.6, 1.25, .2, 1.6], ou: [.85, 1.1, .3, 1.7], ow: [.85, 1.1, .3, 1.7], ai: [.9, .5, .8, 1.7], ay: [.9, .5, .8, 1.7],
+    ea: [.72, .35, .95, 1.5], oi: [.85, 1, .4, 1.7], oy: [.85, 1, .4, 1.7], y: [.62, .35, .95, 1.1],
+    m: [0, .7, .45, 1], b: [0, .7, .45, .8], p: [0, .7, .45, .8],
+    f: [.22, .45, .6, .9], v: [.22, .45, .6, .8], ph: [.22, .45, .6, .9], th: [.36, .5, .6, .9],
+    w: [.32, 1.3, .2, .8], wh: [.32, 1.3, .2, .8], r: [.4, 1, .35, .7], qu: [.32, 1.3, .2, 1],
+    sh: [.38, 1.05, .35, 1], ch: [.38, 1.05, .35, .9], j: [.38, 1.05, .35, .9],
+    s: [.3, .35, .85, .9], z: [.3, .35, .85, .8], c: [.34, .5, .6, .7], k: [.38, .55, .5, .7], ck: [.38, .55, .5, .7], g: [.4, .55, .5, .7], x: [.34, .45, .7, .9],
+    t: [.32, .45, .7, .6], d: [.36, .45, .7, .6], n: [.34, .5, .6, .7], ng: [.4, .55, .5, .8], l: [.42, .5, .6, .7], h: [.55, .6, .5, .5],
+  };
+  const DIGRAPHS = ['th', 'sh', 'ch', 'ph', 'ck', 'ng', 'wh', 'qu', 'ee', 'oo', 'ou', 'ow', 'ai', 'ay', 'ea', 'oi', 'oy'];
+  const REST = { o: 0, r: .7, w: .45 };
+  const visemeCache = new Map();
+  const visemes = word => {
+    let w = word.toLowerCase().replace(/[^a-z]/g, '');
+    if (visemeCache.has(w)) return visemeCache.get(w);
+    if (w.length > 3 && /[^aeiou]e$/.test(w)) w = w.slice(0, -1);
+    const seq = [];
+    for (let i = 0; i < w.length;) {
+      const two = w.slice(i, i + 2), key = DIGRAPHS.includes(two) ? two : w[i];
+      i += key.length;
+      const v = V[key]; if (!v) continue;
+      const last = seq[seq.length - 1];
+      if (last && last.key === key) { last.d += v[3] * .4; continue; }
+      seq.push({ key, o: v[0], r: v[1], w: v[2], d: v[3] });
+    }
+    if (!seq.length) seq.push({ key: '-', o: .5, r: .7, w: .45, d: 1 });
+    const total = seq.reduce((s, x) => s + x.d, 0);
+    let acc = 0;
+    const out = { seq: seq.map(x => { const s = { ...x, a: acc / total, b: (acc + x.d) / total }; acc += x.d; return s; }), letters: w.length || 1 };
+    visemeCache.set(w, out);
+    return out;
+  };
+
+  // Mouth shape at progress p (0..1) through a word.
+  const wordShape = (word, p) => {
+    if (!(p >= 0 && p < 1)) return REST;
+    const { seq } = visemes(word);
+    const s = seq.find(x => p < x.b) || seq[seq.length - 1];
+    return { o: s.o, r: s.r, w: s.w };
+  };
+
+  // Speaks a line with the browser voice. Word boundary events anchor each word; its length comes from a
+  // per-letter rate learned from the voice as it talks, so pauses after commas and full stops stay closed.
+  function say(text, onWord, onEnd, opts = {}) {
+    const words = text.split(/\s+/).filter(Boolean);
+    let c = 0; const starts = words.map(w => { const s = text.indexOf(w, c); c = s + w.length; return s; });
+    const rate = opts.rate || 1.02;
+    const st = { words, k: 0, ws: 0, bound: false, done: false, started: false, perLetter: .062 / rate };
+    const len = k => visemes(words[k]).letters;
+    const speakDur = k => Math.max(.12, len(k) * st.perLetter + .05);
+    const gapAfter = k => (/[.?!]$/.test(words[k]) ? .45 : /[,;:]$/.test(words[k]) ? .28 : .04) / rate;
+    const S = window.speechSynthesis;
+    let spoke = false;
+    const advanceTo = (k, now) => {
+      if (st.bound && k > st.k && st.wsAt) {
+        const span = now - st.wsAt, prev = st.k;
+        if (k === prev + 1 && !/[,.;:?!]$/.test(words[prev]) && span > .06 && span < 2) {
+          st.perLetter += (clamp((span - .03) / (len(prev) + .6), .03, .14) - st.perLetter) * .35;
+        }
+      }
+      st.k = k; st.ws = now; st.wsAt = now; onWord && onWord(k);
+    };
+    if (S && window.SpeechSynthesisUtterance) {
+      try {
+        const u = new SpeechSynthesisUtterance(text); u.rate = rate;
+        const vs = S.getVoices();
+        u.voice = (opts.voice && vs.find(v => v.name === opts.voice)) || vs.find(v => /^en/i.test(v.lang) && /female|samantha|zira|aria|jenny|google us english/i.test(v.name)) || vs.find(v => /^en/i.test(v.lang)) || null;
+        u.onstart = () => { st.started = true; st.ws = performance.now() / 1000; st.wait = true; setTimeout(fallback, 450); };
+        u.onboundary = e => {
+          if (e.name && e.name !== 'word') return;
+          let k = 0; while (k + 1 < starts.length && starts[k + 1] <= e.charIndex) k++;
+          const now = performance.now() / 1000, first = !st.bound;
+          st.bound = true; st.wait = false;
+          if (first) { st.k = k; st.ws = now; st.wsAt = now; onWord && onWord(k); } else advanceTo(k, now);
+        };
+        u.onend = () => { st.done = true; onEnd && onEnd(); };
+        S.cancel(); S.speak(u); spoke = true;
+      } catch (e) { spoke = false; }
+    }
+    // Voices that never send word boundaries: after a short wait, fall back to the learned timing alone.
+    function fallback() {
+      if (st.bound || st.timed || st.done) return;
+      st.wait = false; st.timed = true; if (!st.started) { st.started = true; st.silent = true; }
+      st.ws = performance.now() / 1000; onWord && onWord(0);
+    }
+    setTimeout(fallback, spoke ? 2500 : 0);
+    st.shape = now => {
+      if (!st.started || st.done || st.wait) return REST;
+      if (st.timed) {
+        let el = now - st.ws;
+        while (el > speakDur(st.k) + gapAfter(st.k)) {
+          st.ws += speakDur(st.k) + gapAfter(st.k); st.k++; el = now - st.ws;
+          if (st.k >= words.length) { st.k = words.length - 1; if (st.silent && !st.done) { st.done = true; onEnd && onEnd(); } return REST; }
+          onWord && onWord(st.k);
+        }
+      }
+      return wordShape(words[st.k], (now - st.ws) / speakDur(st.k));
+    };
+    st.stop = () => { st.done = true; try { S && S.cancel(); } catch (e) { /* no voice */ } };
+    return st;
+  }
+
+  window.LA = { A, FACES, MP, IMG, Face, sim, wordShape, say };
+})();
+</script>
+<!-- inline:renderer.js:end -->
+<script>
+(() => {
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const { A, FACES, MP, IMG, Face, sim, say } = window.LA;
+const cap = s => s[0].toUpperCase() + s.slice(1);
+
+// ---------- state ----------
+const st = { step: 0, max: 0, name: null, src: null, cors: null, checked: false, crop: null, landmarks: null, voice: '', rate: 1 };
+const face = new Face($('#cv'), 'priya');
+let ready = false, talk = null, preview = 'idle';
+
+// ---------- stepper with sliding pill and directional view transitions ----------
+function pill() { const b = $(`#steps button[data-i="${st.step}"]`); $('#pill').style.left = b.offsetLeft + 'px'; $('#pill').style.width = b.offsetWidth + 'px'; }
+function go(i) {
+  if (i > st.max || i === st.step) return;
+  const dir = i > st.step ? 1 : -1;
+  $$('.view').forEach(v => { const k = +v.dataset.v; v.classList.toggle('left', dir > 0 ? k < i : k > i); v.classList.toggle('on', k === i); });
+  st.step = i;
+  $$('#steps button').forEach(b => { const k = +b.dataset.i; b.classList.toggle('on', k === i); b.classList.toggle('done', k < st.max || (k < i)); b.disabled = k > st.max; });
+  pill();
+  if (innerWidth <= 960 && scrollY > 0) scrollTo({ top: 0, behavior: 'smooth' });
+  if (i === 1) runCheck();
+  if (i === 4) publish();
+}
+function unlock(i) { st.max = Math.max(st.max, i); $$('#steps button').forEach(b => { b.disabled = +b.dataset.i > st.max; }); }
+$$('#steps button').forEach(b => b.onclick = () => go(+b.dataset.i));
+$$('[data-next]').forEach(b => b.onclick = () => { unlock(st.step + 1); go(st.step + 1); });
+$$('[data-back]').forEach(b => b.onclick = () => go(st.step - 1));
+addEventListener('resize', pill);
+document.fonts && document.fonts.ready.then(pill);
+setTimeout(pill, 50); unlock(0); st.step = -1; go(0);
+
+function saved() { $('#saved').classList.add('on'); clearTimeout(saved.t); saved.t = setTimeout(() => $('#saved').classList.remove('on'), 1600); }
+
+// ---------- step 1: photo ----------
+function showFace() { $('#empty').style.display = 'none'; ready = true; $('#h-name').textContent = (st.name || 'you') + '.avatar'; }
+FACES.forEach(([n, id]) => {
+  const b = document.createElement('button'); b.innerHTML = `<img src="${A + id}.webp" alt=""><span>${n}</span>`; b.setAttribute('aria-label', 'Use ' + n);
+  b.onclick = () => {
+    $$('.cast button').forEach(x => x.classList.toggle('on', x === b));
+    st.name = n; st.checked = false; st.src = 'cast'; face.name = n; showFace();
+    st.cors = null; const ci = new Image(); ci.crossOrigin = 'anonymous'; ci.src = A + id + '.webp?cors=1'; st.corsImg = ci;
+    $('#n0').disabled = false; unlock(1); saved();
+  };
+  $('#cast').appendChild(b);
+});
+function fromFile(f) {
+  if (!f || !/^image\//.test(f.type)) { alert('That file is not an image.'); return; }
+  const i = new Image(); i.onload = () => {
+    $$('.cast button').forEach(x => x.classList.remove('on'));
+    st.name = 'you'; st.src = 'upload'; st.checked = false; st.corsImg = i;
+    // show the raw photo until the check crops it
+    const c = document.createElement('canvas'); c.width = c.height = 768; const g = c.getContext('2d');
+    const s = Math.min(i.naturalWidth, i.naturalHeight); g.fillStyle = '#fff'; g.fillRect(0, 0, 768, 768);
+    g.drawImage(i, (i.naturalWidth - s) / 2, 0, s, s, 0, 0, 768, 768);
+    IMG.you = c; MP.you = { m: [.5, .6, .7], e: [[.42, .42], [.58, .42]] }; face.name = 'you'; showFace();
+    $('#n0').disabled = false; unlock(1); saved();
+  };
+  i.src = URL.createObjectURL(f);
+}
+const dz = $('#drop');
+dz.onclick = () => $('#file').click();
+dz.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#file').click(); } };
+$('#file').onchange = e => fromFile(e.target.files[0]);
+dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('over'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('over'));
+dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('over'); fromFile(e.dataTransfer.files[0]); });
+$('#n0').onclick = () => { unlock(1); go(1); };
+
+// ---------- step 2: face check ----------
+let FL = null;
+const MPV = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+const ICON_TICK = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="draw" d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const ICON_ALERT = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 6.5v7"/><path d="M12 17.6v.1"/></svg>';
+const gate = (k, s, v) => { const g = $(`.gate[data-k="${k}"]`); g.classList.add('seen'); if (g.dataset.s !== s) { g.dataset.s = s; g.querySelector('.ic').innerHTML = s === 'pass' ? ICON_TICK : s === 'fail' ? ICON_ALERT : ''; } if (v !== undefined) g.querySelector('.v').textContent = v; };
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const timeout = (p, ms) => Promise.race([p, new Promise((_, r) => setTimeout(() => r(new Error('timeout')), ms))]);
+async function getFL() {
+  if (FL) return FL;
+  const v = await import(MPV); const fs = await v.FilesetResolver.forVisionTasks(MPV + '/wasm');
+  FL = await v.FaceLandmarker.createFromOptions(fs, { baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task', delegate: 'CPU' }, runningMode: 'IMAGE', numFaces: 2 });
+  return FL;
+}
+function fail(k, msg, v) { gate(k, 'fail', v); $('#note').textContent = msg; $('#note').classList.add('on'); }
+async function imgReady(i) { if (i.complete && i.naturalWidth) return i; await new Promise((res, rej) => { i.onload = res; i.onerror = rej; }); return i; }
+async function runCheck() {
+  if (st.checked || !st.name) return;
+  $$('.gate').forEach(g => { g.className = 'gate'; g.dataset.s = ''; g.querySelector('.ic').textContent = ''; g.querySelector('.v').textContent = ''; });
+  $('#note').classList.remove('on'); $('#n1').disabled = true;
+  gate('load', 'run', 'loading');
+  let fl, img;
+  try { fl = await timeout(getFL(), 30000); img = await imgReady(st.corsImg); } catch (e) { fail('load', 'The face model or photo could not load. Check your connection, then go back and pick again.', 'failed'); return; }
+  gate('load', 'pass', 'ready');
+  const t = performance.now(); let r;
+  try { r = fl.detect(img); } catch (e) { fail('one', 'This image could not be read. Try another file.'); return; }
+  const ms = Math.round(performance.now() - t), Ls = r.faceLandmarks || [];
+  await wait(250);
+  if (Ls.length !== 1) { fail('one', Ls.length ? 'Found ' + Ls.length + ' faces. Use a photo of one person.' : 'No face found. Try a front-facing photo.', Ls.length + ' found'); return; }
+  gate('one', 'pass', '478 pts · ' + ms + ' ms');
+  const P = Ls[0], iw = img.naturalWidth, ih = img.naturalHeight, X = i => P[i].x * iw, Y = i => P[i].y * ih, D = (a, b) => Math.hypot(X(a) - X(b), Y(a) - Y(b));
+  const fw = D(234, 454); await wait(220);
+  if (fw < 110) { fail('size', 'The face is too small. Use a closer photo.', Math.round(fw) + ' px'); return; }
+  gate('size', 'pass', Math.round(fw) + ' px'); await wait(220);
+  const lip = D(13, 14) / fw;
+  if (lip > .06) { fail('lips', 'The mouth is open. Use a photo with lips closed.', (lip * 100).toFixed(1) + '%'); return; }
+  gate('lips', 'pass', (lip * 100).toFixed(1) + '% gap'); await wait(220);
+  const roll = Math.atan2(Y(263) - Y(33), X(263) - X(33)) * 180 / Math.PI;
+  if (Math.abs(roll) > 14) { fail('level', 'The head is tilted. Use a level photo.', roll.toFixed(1) + '°'); return; }
+  gate('level', 'pass', roll.toFixed(1) + '°'); await wait(220);
+  const top = Y(10), side = (Y(152) - top) * 2.8, sx = X(1) - side / 2, sy = top - .27 * side;
+  const c = document.createElement('canvas'); c.width = c.height = 768; const g = c.getContext('2d');
+  g.drawImage(img, sx, sy, side, side, 0, 0, 768, 768);
+  const N = (x, y) => [(x - sx) / side, (y - sy) / side], m = N((X(13) + X(14)) / 2, (Y(13) + Y(14)) / 2);
+  const key = st.name + '-fit';
+  const LU = [78, 191, 80, 81, 82, 13, 312, 311, 310, 415, 308], LL = [78, 95, 88, 178, 87, 14, 317, 402, 318, 324, 308];
+  const lipLine = LU.map((u, i) => N((X(u) + X(LL[i])) / 2, (Y(u) + Y(LL[i])) / 2));
+  MP[key] = { lip: lipLine, m: [m[0], m[1], N(X(152), Y(152))[1]], e: [N((X(159) + X(145)) / 2, (Y(159) + Y(145)) / 2), N((X(386) + X(374)) / 2, (Y(386) + Y(374)) / 2)], rx: D(61, 291) / side * .55, ew: D(33, 133) / side * .55, eh: Math.max(D(159, 145), fw * .04) / side * .75 };
+  IMG[key] = c; face.name = key; st.crop = c; st.landmarks = P.map(p => N(p.x * iw, p.y * ih).map(v => +v.toFixed(4)));
+  gate('crop', 'pass', '768 x 768');
+  // flash the landmark mesh over the stage
+  const mc = $('#cv-mesh'), mg = mc.getContext('2d'), S = mc.width;
+  mc.style.transition = 'none'; mc.style.opacity = 1; mg.clearRect(0, 0, S, S); mg.fillStyle = 'rgba(226,59,46,.9)';
+  st.landmarks.forEach(([x, y]) => mg.fillRect(x * S - 2.5, y * S - 2.5, 5, 5));
+  setTimeout(() => { mc.style.transition = 'opacity 1.4s'; mc.style.opacity = 0; }, 1300);
+  st.checked = true; $('#n1').disabled = false; unlock(2); saved();
+}
+$('#n1').onclick = () => { unlock(2); go(2); };
+
+// ---------- step 3: look ----------
+const SL = [['open', 'Jaw open', .3, 1.8], ['round', 'Lip round', 0, 2], ['wide', 'Mouth wide', 0, 2], ['motion', 'Head motion', 0, 2.5], ['blink', 'Blink rate', 0, 3]];
+$('#sliders').innerHTML = SL.map(([k, l, a, b]) => `<label><div class="row"><span>${l}</span><span id="v-${k}">1.0</span></div><input type="range" id="t-${k}" min="${a}" max="${b}" step="0.1" value="1"></label>`).join('');
+const look = () => { SL.forEach(([k]) => { const v = +$('#t-' + k).value; face.look[k] = v; $('#v-' + k).textContent = v.toFixed(1) + 'x'; }); saved(); };
+SL.forEach(([k]) => $('#t-' + k).oninput = look);
+const BGS = [['None', null], ['Paper', ['#FFFFFF', '#E1E7EE']], ['Sky', ['#EAF3FF', '#C9DDF2']], ['Blush', ['#FFF1EC', '#F6D3C7']], ['Sage', ['#F0F5EE', '#D3E2CF']], ['Studio', ['#2A2F38', '#12161C']]];
+BGS.forEach(([n, c], i) => { const b = document.createElement('button'); b.title = n; b.setAttribute('aria-label', n + ' backdrop'); b.style.background = c ? `linear-gradient(${c[0]},${c[1]})` : 'repeating-conic-gradient(#E4E0D8 0 25%,#fff 0 50%) 0 0/12px 12px'; if (!i) b.classList.add('on'); b.onclick = () => { face.bg = c; st.bg = n; $$('#bgs button').forEach(x => x.classList.toggle('on', x === b)); saved(); }; $('#bgs').appendChild(b); });
+st.bg = 'None';
+$('#prev-idle').onclick = () => { preview = 'idle'; $('#prev-idle').classList.add('on'); $('#prev-talk').classList.remove('on'); };
+$('#prev-talk').onclick = () => { preview = 'talk'; $('#prev-talk').classList.add('on'); $('#prev-idle').classList.remove('on'); };
+$('#reset').onclick = () => { SL.forEach(([k]) => { $('#t-' + k).value = 1; }); look(); };
+
+// ---------- step 4: voice ----------
+function voices() {
+  const vs = (window.speechSynthesis && speechSynthesis.getVoices()) || [];
+  const sel = $('#voice'), keep = sel.value;
+  sel.innerHTML = '<option value="">Browser default</option>' + vs.filter(v => /^en/i.test(v.lang)).map(v => `<option>${v.name}</option>`).join('');
+  sel.value = keep;
+  if (!vs.length) $('#vmsg').textContent = 'No browser voices here, so captions drive the mouth. Your mic still works.';
+}
+voices(); if (window.speechSynthesis) speechSynthesis.onvoiceschanged = voices;
+$('#voice').onchange = e => { st.voice = e.target.value; saved(); };
+$('#rate').oninput = e => { st.rate = +e.target.value; $('#rate-v').textContent = st.rate.toFixed(2) + 'x'; };
+function speak(text) {
+  stopAll(); const words = text.trim().split(/\s+/); let lastW = -1;
+  $('#capt').innerHTML = words.map((w, i) => `<w id="cw${i}">${w}</w>`).join(' '); $('#capt').classList.add('on');
+  talk = say(words.join(' '), k => { const p = $('#cw' + lastW); p && p.classList.remove('on'); const q = $('#cw' + k); q && q.classList.add('on'); lastW = k; }, () => { talk = null; $('#capt').classList.remove('on'); $('#speak').innerHTML = '&#9654; Speak'; }, { voice: st.voice, rate: st.rate });
+  $('#speak').innerHTML = '&#9632; Stop';
+}
+$('#speak').onclick = () => { if (talk) { stopAll(); return; } if (!ready) return; speak($('#line').value || 'Hello.'); };
+let ac = null, an, fd, td, mic = null;
+function stopAll() {
+  if (talk) { talk.stop(); talk = null; } $('#capt').classList.remove('on'); $('#speak').innerHTML = '&#9654; Speak';
+  if (mic) { mic.getTracks().forEach(t => t.stop()); mic = null; $('#mic').textContent = 'Use my mic'; }
+}
+$('#mic').onclick = async () => {
+  if (mic) { stopAll(); return; }
+  stopAll();
+  try {
+    if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); an = ac.createAnalyser(); an.fftSize = 1024; an.smoothingTimeConstant = .45; fd = new Uint8Array(an.frequencyBinCount); td = new Uint8Array(an.fftSize); }
+    await ac.resume(); mic = await navigator.mediaDevices.getUserMedia({ audio: true }); ac.createMediaStreamSource(mic).connect(an);
+    $('#mic').textContent = 'Stop mic';
+  } catch (e) { $('#vmsg').textContent = 'The mic is blocked. Allow it in the address bar, or use Speak.'; }
+};
+function analyse() {
+  an.getByteTimeDomainData(td); let q = 0; for (let i = 0; i < td.length; i++) { const x = (td[i] - 128) / 128; q += x * x; }
+  an.getByteFrequencyData(fd); const hz = ac.sampleRate / an.fftSize;
+  const band = (a, b) => { let s = 0, n = 0; for (let i = Math.floor(a / hz); i < Math.min(fd.length, b / hz); i++) { s += fd[i]; n++; } return n ? s / n / 255 : 0; };
+  return { o: Math.min(1, Math.max(0, Math.sqrt(q / td.length) - .015) * 5), r: Math.min(1, band(150, 1200) * 1.6), w: Math.min(1, band(1200, 10000) * 3) };
+}
+
+// ---------- step 5: publish ----------
+let blob = null, tab = 0;
+function avatarFile() {
+  const name = st.name || 'avatar';
+  let image = null;
+  try { image = st.crop ? st.crop.toDataURL('image/webp', .9) : null; } catch (e) { image = null; }
+  const data = { format: 'live-avatar/1', name, frame: 768, image, landmarks: st.landmarks, mouth: MP[name + '-fit'] || MP[name], look: { ...face.look }, backdrop: st.bg, voice: st.voice || null, created: new Date().toISOString() };
+  return new Blob([JSON.stringify(data)], { type: 'application/json' });
+}
+const K = s => `<span class="k">${s}</span>`, S = s => `<span class="s">${s}</span>`, C = s => `<span class="c">${s}</span>`, F = s => `<span class="f">${s}</span>`;
+function code() {
+  const id = S("'real-as-f-13'"), attr = S('"real-as-f-13"');
+  return [
+    `${K('import')} { LiveAvatar } ${K('from')} ${S("'live-avatar-sdk/react'")}\n\n${K('export function')} ${F('Agent')}({ audioRef }) {\n  ${K('return')} &lt;LiveAvatar avatar=${attr} audio={audioRef} /&gt;\n}`,
+    `${K('import')} { createAvatar } ${K('from')} ${S("'live-avatar-sdk'")}\n\n${K('const')} avatar = ${K('await')} ${F('createAvatar')}({\n  container: document.${F('querySelector')}(${S("'#stage'")}),\n  avatar: ${id},\n})\navatar.${F('attachAudio')}(audioElement)   ${C('// any voice')}\naudioElement.${F('play')}()`,
+    `&lt;live-avatar src=${attr}&gt;&lt;/live-avatar&gt;\n&lt;script type=${S('"module"')}&gt;\n  ${K('import')} ${S("'https://esm.sh/live-avatar-sdk/element'")}\n  ${K('const')} el = document.${F('querySelector')}(${S("'live-avatar'")})\n  el.${F('addEventListener')}(${S("'ready'")}, () =&gt; el.${F('attachAudio')}(document.${F('querySelector')}(${S("'audio'")})))\n&lt;/script&gt;`,
+  ];
+}
+function renderCode() { $('#code').innerHTML = code()[tab]; $$('.code .bar button[data-t]').forEach(b => b.classList.toggle('on', +b.dataset.t === tab)); }
+$$('.code .bar button[data-t]').forEach(b => b.onclick = () => { tab = +b.dataset.t; renderCode(); });
+$('#cp').onclick = () => { try { navigator.clipboard.writeText($('#code').textContent); } catch (e) { /* clipboard blocked */ } $('#cp').textContent = 'Copied'; setTimeout(() => $('#cp').textContent = 'Copy', 1400); };
+function publish() {
+  const n = st.name || 'priya';
+  $('#p-name').textContent = n === 'you' ? 'Your avatar' : cap(n); $('#s-name').textContent = n; $('#s-voice').textContent = st.voice ? st.voice.split(/[ -]/)[0] : 'Default';
+  blob = avatarFile(); $('#s-size').textContent = Math.max(1, Math.round(blob.size / 1024)) + ' KB';
+  renderCode(); confetti();
+  setTimeout(() => { if (ready && st.step === 4) speak(n === 'you' ? "That's me. This is how I sound." : `I'm ${cap(n)}. This is how I sound.`); }, 700);
+}
+$('#dl').onclick = () => { blob = avatarFile(); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = (st.name || 'avatar') + '.avatar'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
+$('#replay').onclick = () => speak($('#line').value);
+function confetti() {
+  const box = $('#confetti'); box.innerHTML = ''; const cols = ['#E23B2E', '#FF9B8A', '#0F1115', '#16A34A', '#F2B84B'];
+  for (let i = 0; i < 46; i++) {
+    const p = document.createElement('i'); p.style.background = cols[i % cols.length]; box.appendChild(p);
+    const a = Math.random() * Math.PI * 2, d = 180 + Math.random() * 320;
+    p.animate([{ opacity: 1, transform: 'translate(0,0) rotate(0)' }, { opacity: 0, transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d + 160}px) rotate(${Math.random() * 720}deg)` }], { duration: 1300 + Math.random() * 700, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'forwards' });
+  }
+}
+
+// ---------- render loop ----------
+let last = performance.now(), fps = 60, msA = 1, n = 0, mx = 0, my = 0;
+addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; });
+function loop(now) {
+  const dt = Math.min(.05, (now - last) / 1000) || .016; last = now; const t0 = performance.now(), ts = now / 1000;
+  let a = { o: 0, r: .3, w: .3 }, mode = 'idle';
+  if (talk) { a = talk.shape(ts); mode = 'speaking'; }
+  else if (mic && an) { a = analyse(); mode = 'mic · FFT'; }
+  else if (st.step === 2 && preview === 'talk') { a = sim(ts); mode = 'talking preview'; }
+  if (ready) {
+    const r = $('#frame').getBoundingClientRect();
+    face.gaze((mx - (r.left + r.width / 2)) / innerWidth * 2, (my - (r.top + r.height / 2)) / innerHeight * 1.4);
+    face.audio = !!(mic && an && !talk); face.draw(dt, a.o, a.r, a.w);
+  }
+  const f = performance.now() - t0; msA = msA * .9 + f * .1; fps = fps * .95 + (1 / dt) * .05;
+  if (++n % 8 === 0) {
+    $('#h-mode').textContent = mode; $('#f-fps').textContent = Math.round(fps) + ' fps'; $('#f-ms').textContent = msA.toFixed(1) + ' ms / frame';
+    $('#m-o').style.width = Math.min(1, face.o) * 100 + '%'; $('#m-r').style.width = Math.min(1, face.r) * 100 + '%'; $('#m-w').style.width = Math.min(1, face.w) * 100 + '%';
+  }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+})();
+</script>
+<!-- inline:clean-controls.js:start -->
+<script>
+// clean-controls: overlay page scrollbar (the page still scrolls natively) and a custom select
+// that wraps every <select>, keeping the native one as the hidden source of truth.
+// Opt out per element with data-native. Re-run window.CleanControls.enhance(root) after rendering new selects.
+(() => {
+  if (window.CleanControls) return;
+  const MIN_THUMB = 42, IDLE_MS = 1000;
+  const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
+
+  function initScrollbar() {
+    if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    const root = document.documentElement;
+    const bar = document.createElement('div'); bar.className = 'cc-sb'; bar.setAttribute('aria-hidden', 'true');
+    const thumb = document.createElement('div'); thumb.className = 'cc-sb-thumb';
+    bar.append(thumb); document.body.append(bar); root.classList.add('cc-ready');
+    let timer = 0, dragging = false, frame = 0;
+    const metrics = () => {
+      const max = root.scrollHeight - innerHeight, track = bar.clientHeight - 6;
+      if (max <= 1) return { hidden: true };
+      const h = Math.max(MIN_THUMB, Math.round(innerHeight / root.scrollHeight * track));
+      return { hidden: false, h, travel: track - h, max, off: Math.round(clamp(scrollY / max, 0, 1) * (track - h)) };
+    };
+    const render = () => {
+      if (dragging) return;
+      const m = metrics(); bar.dataset.hidden = String(m.hidden);
+      if (m.hidden) return;
+      thumb.style.height = m.h + 'px'; thumb.style.transform = `translate3d(0,${m.off}px,0)`;
+    };
+    const wake = () => {
+      bar.dataset.active = 'true'; clearTimeout(timer);
+      if (!dragging) timer = setTimeout(() => { bar.dataset.active = 'false'; }, IDLE_MS);
+    };
+    const onScroll = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(render); wake(); };
+    thumb.addEventListener('pointerdown', e => {
+      e.preventDefault(); e.stopPropagation(); dragging = true; bar.dataset.dragging = 'true';
+      thumb.setPointerCapture(e.pointerId);
+      const grab = e.clientY - thumb.getBoundingClientRect().top;
+      const move = ev => {
+        const m = metrics(); if (m.hidden) return;
+        const off = clamp(ev.clientY - bar.getBoundingClientRect().top - 3 - grab, 0, m.travel);
+        thumb.style.transform = `translate3d(0,${off}px,0)`;
+        scrollTo({ top: Math.round(off / m.travel * m.max), behavior: 'instant' });
+      };
+      const up = () => { dragging = false; bar.dataset.dragging = 'false'; thumb.removeEventListener('pointermove', move); render(); wake(); };
+      thumb.addEventListener('pointermove', move);
+      thumb.addEventListener('pointerup', up, { once: true });
+      thumb.addEventListener('pointercancel', up, { once: true });
+    });
+    bar.addEventListener('pointerdown', e => {
+      if (e.target === thumb) return;
+      scrollBy({ top: e.clientY < thumb.getBoundingClientRect().top ? -innerHeight : innerHeight, behavior: 'smooth' });
+    });
+    bar.addEventListener('pointerenter', wake);
+    addEventListener('scroll', onScroll, { passive: true });
+    addEventListener('resize', onScroll, { passive: true });
+    new ResizeObserver(onScroll).observe(document.body);
+    render();
+  }
+
+  let uid = 0, openSel = null;
+
+  function enhanceSelect(sel) {
+    if (sel.dataset.cc || sel.multiple || sel.size > 1 || sel.hasAttribute('data-native')) return;
+    sel.dataset.cc = '1';
+    const id = 'cc' + (++uid);
+    const wrap = document.createElement('span'); wrap.className = 'cc-select';
+    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'cc-trigger';
+    btn.setAttribute('aria-haspopup', 'listbox'); btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', id);
+    const label = sel.labels && sel.labels[0] ? sel.labels[0].textContent.trim() : sel.getAttribute('aria-label');
+    if (label) btn.setAttribute('aria-label', label);
+    btn.innerHTML = '<span class="cc-value"></span><i class="cc-chev" aria-hidden="true"></i>';
+    const val = btn.firstChild;
+    const list = document.createElement('ul'); list.className = 'cc-list'; list.id = id; list.setAttribute('role', 'listbox'); list.tabIndex = -1;
+    sel.parentNode.insertBefore(wrap, sel); wrap.append(sel, btn); document.body.append(list);
+    sel.tabIndex = -1; sel.setAttribute('aria-hidden', 'true');
+    let active = -1, items = [], typed = '', typedAt = 0;
+
+    const build = () => {
+      list.textContent = ''; items = [];
+      [...sel.children].forEach(node => {
+        const opts = node.tagName === 'OPTGROUP' ? [...node.children] : [node];
+        if (node.tagName === 'OPTGROUP') { const g = document.createElement('li'); g.className = 'cc-group'; g.setAttribute('role', 'presentation'); g.textContent = node.label; list.append(g); }
+        opts.forEach(o => {
+          if (o.hidden) return;
+          const li = document.createElement('li'); li.className = 'cc-opt'; li.setAttribute('role', 'option');
+          li.id = id + '-' + items.length; li.textContent = o.textContent;
+          if (o.disabled || (node.tagName === 'OPTGROUP' && node.disabled)) li.setAttribute('aria-disabled', 'true');
+          const k = items.length;
+          li.addEventListener('pointerenter', () => setActive(k, false));
+          li.addEventListener('click', () => choose(k));
+          items.push({ o, li }); list.append(li);
+        });
+      });
+      sync();
+    };
+    const sync = () => {
+      const o = sel.options[sel.selectedIndex];
+      val.textContent = o ? o.textContent : (sel.getAttribute('placeholder') || '');
+      val.dataset.placeholder = String(!o || o.value === '' && o.disabled);
+      items.forEach(it => it.li.setAttribute('aria-selected', String(it.o.selected)));
+      btn.setAttribute('aria-disabled', String(sel.disabled));
+    };
+    const setActive = (k, scroll = true) => {
+      if (k < 0 || k >= items.length) return;
+      items.forEach((it, i) => { it.li.dataset.active = String(i === k); });
+      active = k; btn.setAttribute('aria-activedescendant', items[k].li.id);
+      if (scroll) items[k].li.scrollIntoView({ block: 'nearest' });
+    };
+    const step = (from, dir) => {
+      for (let k = from + dir; k >= 0 && k < items.length; k += dir) if (!items[k].li.hasAttribute('aria-disabled')) return k;
+      return from;
+    };
+    const place = () => {
+      const r = btn.getBoundingClientRect(), gap = 6;
+      list.style.minWidth = r.width + 'px'; list.style.left = clamp(r.left, 8, innerWidth - Math.max(r.width, list.offsetWidth) - 8) + 'px';
+      const below = innerHeight - r.bottom - gap - 8, above = r.top - gap - 8, h = Math.min(list.scrollHeight, 300);
+      const up = below < h && above > below;
+      list.dataset.up = String(up); list.style.maxHeight = Math.max(120, Math.min(300, up ? above : below)) + 'px';
+      list.style.top = up ? '' : (r.bottom + gap) + 'px'; list.style.bottom = up ? (innerHeight - r.top + gap) + 'px' : '';
+    };
+    const open = () => {
+      if (sel.disabled || wrap.dataset.open === 'true') return;
+      if (openSel) openSel.close(false);
+      build(); place(); wrap.dataset.open = 'true'; list.dataset.open = 'true'; btn.setAttribute('aria-expanded', 'true');
+      setActive(Math.max(0, items.findIndex(it => it.o.selected)));
+      openSel = api;
+    };
+    const close = (focus = true) => {
+      wrap.dataset.open = 'false'; list.dataset.open = 'false'; btn.setAttribute('aria-expanded', 'false');
+      btn.removeAttribute('aria-activedescendant'); if (openSel === api) openSel = null;
+      if (focus) btn.focus({ preventScroll: true });
+    };
+    const choose = k => {
+      const it = items[k]; if (!it || it.li.hasAttribute('aria-disabled')) return;
+      if (!it.o.selected) {
+        sel.value = it.o.value; it.o.selected = true;
+        sel.dispatchEvent(new Event('input', { bubbles: true })); sel.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      sync(); close();
+    };
+    const api = { close, place, sel };
+
+    btn.addEventListener('click', () => (wrap.dataset.open === 'true' ? close() : open()));
+    btn.addEventListener('keydown', e => {
+      const isOpen = wrap.dataset.open === 'true';
+      if (['ArrowDown', 'ArrowUp'].includes(e.key)) {
+        e.preventDefault(); if (!isOpen) return open();
+        setActive(step(active, e.key === 'ArrowDown' ? 1 : -1));
+      } else if (e.key === 'Home' || e.key === 'End') {
+        if (!isOpen) return; e.preventDefault(); setActive(e.key === 'Home' ? step(-1, 1) : step(items.length, -1));
+      } else if (e.key === 'Enter' || (e.key === ' ' && !(typed && performance.now() - typedAt < 600))) {
+        e.preventDefault(); isOpen ? choose(active) : open();
+      } else if (e.key === 'Escape' || e.key === 'Tab') {
+        if (isOpen) { if (e.key === 'Escape') e.preventDefault(); close(e.key === 'Escape'); }
+      } else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const now = performance.now(); typed = now - typedAt > 600 ? e.key.toLowerCase() : typed + e.key.toLowerCase(); typedAt = now;
+        if (!isOpen) build();
+        const k = items.findIndex(it => !it.li.hasAttribute('aria-disabled') && it.o.textContent.trim().toLowerCase().startsWith(typed));
+        if (k < 0) return;
+        if (isOpen) setActive(k); else choose(k);
+      }
+    });
+    sel.addEventListener('change', sync);
+    new MutationObserver(() => (wrap.dataset.open === 'true' ? build() : sync())).observe(sel, { childList: true, subtree: true, attributes: true, characterData: true });
+    const form = sel.form; if (form) form.addEventListener('reset', () => setTimeout(sync));
+    build();
+  }
+
+  function enhance(root = document) {
+    root.querySelectorAll('select').forEach(enhanceSelect);
+  }
+
+  document.addEventListener('pointerdown', e => {
+    if (openSel && !e.target.closest('.cc-list') && !openSel.sel.parentNode.contains(e.target)) openSel.close(false);
+  }, true);
+  addEventListener('resize', () => openSel && openSel.place());
+  addEventListener('scroll', e => { if (openSel && !(e.target.closest && e.target.closest('.cc-list'))) openSel.place(); }, { passive: true, capture: true });
+
+  const start = () => {
+    initScrollbar(); enhance();
+    new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => {
+      if (n.nodeType !== 1) return;
+      if (n.tagName === 'SELECT') enhanceSelect(n); else if (n.querySelectorAll) enhance(n);
+    }))).observe(document.body, { childList: true, subtree: true });
+  };
+  window.CleanControls = { enhance };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
+<!-- inline:clean-controls.js:end -->
+</body>
+</html>

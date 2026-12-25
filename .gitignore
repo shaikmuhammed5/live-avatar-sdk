@@ -1,7 +1,7 @@
 # Local workspace notes and third-party reference material (never published)
 CLAUDE.md
-avatar-assets/
-client-side-avatar-research.md
+research/
+.claude/
 
 # Tooling scratch
 .superpowers/
@@ -15,9 +15,13 @@ coverage/
 
 # Playground review clips (local only)
 packages/sdk/playground/review/
+packages/sdk/playground/fixtures-local/
 
 # OS / editor
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
+
+# Vitest browser artifacts
+.vitest/

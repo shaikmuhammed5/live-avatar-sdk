@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>Live Avatar Studio</title>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <h1>Live Avatar Studio</h1>
+        <p class="lede">Pick a built-in avatar and copy the code.</p>
+      </div>
+    </header>
+    <main class="layout">
+      <section class="browse" aria-label="Avatars">
+        <div class="filters">
+          <div class="filter" id="gender-filter"></div>
+          <div class="filter" id="region-filter"></div>
+          <div class="filter" id="category-filter"></div>
+        </div>
+        <p class="count" id="count" aria-live="polite"></p>
+        <ul class="grid" id="grid"></ul>
+        <p class="empty" id="empty" hidden>No avatars here yet.</p>
+      </section>
+      <aside class="panel" aria-label="Selected avatar">
+        <div class="preview" id="preview">
+          <live-avatar id="live" size="384"></live-avatar>
+          <p class="preview-error" id="preview-error" hidden>Preview unavailable.</p>
+        </div>
+        <div class="identity">
+          <h2 id="name"></h2>
+          <p class="id-line">id <code id="avatar-id"></code></p>
+        </div>
+        <div class="lip-test" role="group" aria-labelledby="lip-label">
+          <span class="filter-label" id="lip-label">Test lip-sync</span>
+          <div class="lip-actions">
+            <button type="button" class="lip-button" id="lip-sample" aria-pressed="false">Play sample</button>
+            <button type="button" class="lip-button" id="lip-mic" aria-pressed="false">Microphone</button>
+            <label class="lip-button" for="lip-file">Audio file</label>
+            <input type="file" id="lip-file" accept="audio/*" class="visually-hidden" />
+            <button type="button" class="lip-button lip-stop" id="lip-stop" disabled>Stop</button>
+          </div>
+          <p class="lip-status" id="lip-status" aria-live="polite"></p>
+        </div>
+        <div class="code">
+          <div class="code-bar">
+            <div class="tabs" role="tablist" aria-label="Snippet" id="tabs"></div>
+            <button type="button" class="copy" id="copy">Copy</button>
+          </div>
+          <pre class="snippet" role="tabpanel" id="snippet" tabindex="0"><code id="snippet-code"></code></pre>
+        </div>
+      </aside>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

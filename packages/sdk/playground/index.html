@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>live-avatar-sdk playground</title>
+    <style>
+      body { margin: 0; min-height: 100vh; background: #16181c; color: #d4d7dc; font: 13px/1.5 system-ui, sans-serif; display: flex; gap: 20px; padding: 20px; box-sizing: border-box; }
+      main { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+      aside { display: flex; flex-direction: column; gap: 10px; min-width: 360px; max-width: 520px; }
+      #stage { position: relative; width: 512px; height: 512px; background: #0d0e10; border-radius: 8px; overflow: hidden; }
+      #manual { position: absolute; inset: 0; display: none; }
+      #stage.manual #live { display: none; }
+      #stage.manual #manual { display: block; }
+      fieldset { border: 1px solid #30353d; border-radius: 6px; padding: 8px 10px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+      legend { color: #9fb4c8; padding: 0 4px; }
+      button, select, input, textarea { font: inherit; color: inherit; background: #262a31; border: 1px solid #3a4049; border-radius: 4px; padding: 3px 8px; }
+      button { cursor: pointer; }
+      button:disabled { opacity: 0.45; cursor: not-allowed; }
+      audio { width: 512px; }
+      .sliders { display: grid; grid-template-columns: 90px 1fr 44px; gap: 2px 8px; width: 100%; align-items: center; }
+      .sliders input[type="range"] { padding: 0; }
+      .mono, #status, #fps { font-family: ui-monospace, monospace; }
+      #fps { color: #c9b36b; }
+      #status { color: #9fb4c8; }
+      #issues { color: #ff6b6b; margin: 0; padding-left: 20px; }
+      #issues:empty { display: none; }
+      #log { height: 120px; overflow: auto; background: #0d0e10; border-radius: 4px; padding: 6px; margin: 0; font: 11px/1.4 ui-monospace, monospace; color: #8a9099; white-space: pre-wrap; width: 512px; box-sizing: border-box; }
+      #targetsJson { width: 100%; height: 70px; font: 11px ui-monospace, monospace; display: none; }
+      a { color: #8fb8e0; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div id="stage"><div id="live"></div><div id="manual"></div></div>
+      <div><span id="fps">fps -</span> | <span id="status">starting...</span></div>
+      <audio id="player" controls></audio>
+      <pre id="log"></pre>
+    </main>
+    <aside>
+      <fieldset>
+        <legend>Avatar</legend>
+        <label>Starter <select id="starter"><option value="">(test face)</option></select></label>
+        <label>Load bundle <input id="bundleFile" type="file" accept=".json,.zip,application/json,application/zip" /></label>
+        <label>Load photo <input id="photo" type="file" accept="image/jpeg,image/png,image/webp" /></label>
+        <label><input id="removeBg" type="checkbox" checked /> Remove background</label>
+        <button id="downloadZip" type="button" disabled>Download zip</button>
+        <button id="downloadJson" type="button" disabled>Download JSON</button>
+        <div id="progress" class="mono"></div>
+        <ul id="issues"></ul>
+      </fieldset>
+      <fieldset>
+        <legend>Audio</legend>
+        <label>Audio file <input id="audioFile" type="file" accept="audio/*" /></label>
+        <button id="sample" type="button">Sample speech</button>
+        <button id="mic" type="button">Mic: off</button>
+        <label><input id="micLips" type="checkbox" /> Mic drives mouth</label>
+        <label>Renderer
+          <select id="renderer">
+            <option value="auto">auto</option>
+            <option value="webgl">webgl</option>
+            <option value="canvas2d">canvas2d</option>
+          </select>
+        </label>
+      </fieldset>
+      <fieldset>
+        <legend>Mouth mode</legend>
+        <label>Mode
+          <select id="mouthMode">
+            <option value="fft">FFT only</option>
+            <option value="visemes">with visemes</option>
+          </select>
+        </label>
+        <label>Viseme format
+          <select id="visemeFormat">
+            <option value="raw">raw timeline</option>
+            <option value="azure">Azure</option>
+            <option value="elevenlabs">ElevenLabs</option>
+            <option value="arpabet">ARPAbet</option>
+            <option value="ipa">IPA</option>
+          </select>
+        </label>
+        <input id="visemeFile" type="file" accept=".json,application/json" />
+        <span id="visemeInfo" class="mono">no visemes</span>
+      </fieldset>
+      <fieldset>
+        <legend>Face params (manual override)</legend>
+        <label><input id="override" type="checkbox" /> Override</label>
+        <button id="jawSweep" type="button">Jaw sweep 0-1-0</button>
+        <button id="resetParams" type="button">Reset</button>
+        <div id="paramSliders" class="sliders"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Viseme targets (tuning)</legend>
+        <label>Viseme <select id="visemeId"></select></label>
+        <label><input id="previewViseme" type="checkbox" /> Preview on manual face</label>
+        <button id="copyTargets" type="button">Copy as JSON</button>
+        <div id="targetSliders" class="sliders"></div>
+        <textarea id="targetsJson" readonly></textarea>
+      </fieldset>
+      <fieldset>
+        <legend>Record</legend>
+        <button id="record" type="button">Record</button>
+        <button id="stopRecord" type="button" disabled>Stop</button>
+        <a href="./sweep.html" target="_blank">Mouth sweep grid</a>
+      </fieldset>
+    </aside>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

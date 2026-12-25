@@ -1,0 +1,26 @@
+{
+  "name": "live-avatar-avatars",
+  "version": "0.2.0",
+  "description": "Ready-made avatar pack for live-avatar-sdk",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shaikmuhammed5/live-avatar-sdk.git",
+    "directory": "packages/avatars"
+  },
+  "type": "module",
+  "files": [
+    "realistic",
+    "catalog.json",
+    "README.md"
+  ],
+  "scripts": {
+    "build-pack": "node scripts/build-pack.mjs",
+    "build-thumbs": "node scripts/build-pack.mjs --thumbs-only",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "live-avatar-sdk": "workspace:*",
+    "vitest": "^5.1.2"
+  }
+}

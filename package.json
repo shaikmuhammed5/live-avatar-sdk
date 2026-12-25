@@ -1,0 +1,12 @@
+{
+  "name": "live-avatar-sdk-workspace",
+  "private": true,
+  "license": "MIT",
+  "version": "0.0.0",
+  "packageManager": "pnpm@12.21.0",
+  "scripts": {
+    "build": "pnpm --filter live-avatar-sdk build",
+    "test": "pnpm --filter live-avatar-sdk test",
+    "test:all": "pnpm --filter live-avatar-sdk test:all"
+  }
+}
