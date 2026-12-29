@@ -95,11 +95,11 @@ textarea:focus-visible{outline-offset:0;border-radius:14px}
 .how{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:32px;margin-top:52px;counter-reset:n}
 .how li{border-top:2px solid var(--ink);padding-top:18px}.how p{color:var(--mu);margin-top:10px}
 
-.cost{display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:center}
+.cost{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:72px;align-items:center}
 .cost p{color:var(--mu)}.cost label{margin:32px 0 14px;display:flex;justify-content:space-between}.cost label b{font-variant-numeric:tabular-nums}
 .cost .fine{margin-top:22px}
-.cost dl{display:grid;gap:28px}
-.cost dt{color:var(--mu)}.cost dd{font-size:clamp(56px,8.6vw,120px);font-weight:800;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums}
+.cost dl{display:grid;gap:28px;container-type:inline-size}
+.cost dt{color:var(--mu)}.cost dd{font-size:min(17cqi,120px);white-space:nowrap;font-weight:800;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums}
 .ours dd{color:var(--ok)}
 input[type=range]{appearance:none;width:100%;height:28px;background:none;cursor:pointer}
 input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:#C9C2B5}
