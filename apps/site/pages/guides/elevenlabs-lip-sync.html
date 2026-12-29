@@ -1,0 +1,56 @@
+<!--json
+{"title": "ElevenLabs lip sync for a web avatar, with code", "description": "Use ElevenLabs character timestamps to lip-sync a talking avatar in the browser. Server route, browser code and viseme timing, all with open-source tools.", "heading": "How to lip-sync an avatar to ElevenLabs speech", "crumb": "ElevenLabs lip sync", "schema": "TechArticle", "layout": "prose", "minutes": 4, "published": "2026-12-28", "updated": "2026-12-28",
+"faq": [
+{"q": "Do I need timestamps for lip sync?", "a": "No. Audio alone moves the mouth. Timestamps add the shapes that sound can't show, mainly closed lips on b, m and p and the teeth-on-lip shape of f and v."},
+{"q": "Does this work for languages other than English?", "a": "The audio part works for any language. The timing helper reads Latin letters by their usual sounds, so other scripts fall back to a closed mouth for each character. For those languages, leave the timing out."}]}
+-->
+<div class="wrap"><article class="prose"><h1>How to lip-sync an avatar to ElevenLabs speech</h1>{{byline}}
+<p class="lead">ElevenLabs can return the start time of every character it speaks. Pass those times to live-avatar-sdk and the avatar's lips close on b, m and p at the right moment, instead of only following loudness.</p>
+<h2>What each part does</h2>
+<p>A viseme is the mouth shape for a speech sound. The SDK blends two signals: the audio decides how far the jaw opens, and the visemes decide the shape of the lips. ElevenLabs sends characters rather than visemes, so a helper called <code>fromElevenLabsAlignment</code> converts them.</p>
+<h2>1. Ask for speech with timestamps</h2>
+<p>Call the <a class="ul" href="https://elevenlabs.io/docs/api-reference/text-to-speech/convert-with-timestamps">with-timestamps endpoint</a> from your server, so the key stays private.</p>
+<code-block title="app/api/speech/route.ts">
+export async function POST(request: Request) {
+  const { text } = await request.json();
+  if (typeof text !== "string" || !text || text.length > 1000) {
+    return Response.json({ error: "Send 1 to 1000 characters of text" }, { status: 400 });
+  }
+  const voice = process.env.ELEVENLABS_VOICE_ID;
+  const reply = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voice}/with-timestamps`, {
+    method: "POST",
+    headers: { "xi-api-key": process.env.ELEVENLABS_API_KEY!, "content-type": "application/json" },
+    body: JSON.stringify({ text }),
+  });
+  if (!reply.ok) return Response.json({ error: "Speech is unavailable" }, { status: 502 });
+  const { audio_base64, alignment } = await reply.json();
+  return Response.json({ audio_base64, alignment });
+}
+</code-block>
+<p>Add your own sign-in check and rate limit before you publish this route, or anyone can spend your credits.</p>
+<h2>2. Play it through the avatar</h2>
+<code-block title="speak.ts">
+import { createAvatar } from "live-avatar-sdk";
+import { fromElevenLabsAlignment } from "live-avatar-sdk/visemes";
+
+const audio = new Audio();
+const avatar = await createAvatar({ container: document.getElementById("stage")!, avatar: "real-as-f-13" });
+avatar.attachAudio(audio);
+
+export async function say(text: string) {
+  const reply = await fetch("/api/speech", { method: "POST", body: JSON.stringify({ text }) });
+  if (!reply.ok) throw new Error("Speech is unavailable");
+  const { audio_base64, alignment } = await reply.json();
+  audio.src = `data:audio/mpeg;base64,${audio_base64}`;
+  avatar.setVisemes(fromElevenLabsAlignment(alignment), () => audio.currentTime);
+  await audio.play();
+}
+</code-block>
+<p>The second argument is the clock. Reading <code>audio.currentTime</code> keeps the lips right even if the visitor pauses or skips.</p>
+<h2>3. Check it with the right sentence</h2>
+<p>Say "Maybe Bob's puppy bumped my map". Every word there has a b, m or p, so a missing closure is easy to see. Then remove the <code>setVisemes</code> line and compare.</p>
+<h2>What it won't do</h2>
+<p>Character timing is not phoneme timing. English spelling is irregular, so silent letters can add a small extra movement. If your voice service gives phonemes, <code>fromPhonemes</code> is more exact, and Azure Speech sends visemes that <code>fromAzureVisemes</code> reads directly.</p>
+<h2>Common questions</h2>
+{{faq}}
+<p class="next">Next: <a class="ul" href="{{root}}guides/react-talking-avatar/">use the same avatar in a React app</a>.</p></article></div>

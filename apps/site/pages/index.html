@@ -1,0 +1,120 @@
+<!--json
+{
+ "title": "Open-source talking avatar SDK for the web | live-avatar-sdk",
+ "description": "Add a talking, lip-synced avatar to any website with an open-source JavaScript SDK. 77 built-in faces, any voice, no video stream and no per-minute bill.",
+ "heading": "live-avatar-sdk: open-source talking avatars for the web",
+ "published": "2026-12-28", "updated": "2026-12-28", "layout": "home",
+ "scripts": ["home.js"], "preload": "{{pack}}/realistic/as-f-13/avatar.webp",
+ "faq": [
+  {"q": "What is live-avatar-sdk?", "a": "live-avatar-sdk is an open-source JavaScript library that shows a talking head-and-shoulders avatar on a web page and moves its lips to any audio you play. It draws the face on the visitor's own device with WebGL2, or Canvas 2D where WebGL2 is missing."},
+  {"q": "Is it free for commercial use?", "a": "Yes. The SDK and the built-in avatars are MIT licensed, so you can use them in commercial products. You still pay for whatever you connect to it, such as a language model or a text-to-speech voice."},
+  {"q": "How is it different from HeyGen, Tavus or D-ID?", "a": "Those services render video on their servers and stream it to your user, usually billed by the minute. live-avatar-sdk sends one small image and animates it in the browser. You give up full-body motion and studio-grade realism, and in return there is no stream, no session limit and no per-minute charge. The <a href=\"{{root}}guides/streaming-vs-client-side-avatars/\">comparison guide</a> covers when each one is the better choice."},
+  {"q": "Which voices and AI models does it work with?", "a": "Any that produce audio the browser can play. The SDK listens to an audio element, a MediaStream or a Web Audio node, so it does not care which model wrote the words or which voice spoke them. There are helpers for <a href=\"{{root}}guides/elevenlabs-lip-sync/\">ElevenLabs</a> and Azure Speech timing."},
+  {"q": "Does it work with React and Next.js?", "a": "Yes. Import LiveAvatar from live-avatar-sdk/react. The React entry needs React 19 and carries the use client directive, so it works inside Server Component apps. There is also a custom element for plain HTML and every other framework."},
+  {"q": "Can I use my own face or character?", "a": "Not through the published package yet. Version {{version}} ships 77 built-in avatars, and creating an avatar from a photo is planned for a later release."},
+  {"q": "Does it work offline?", "a": "The drawing does. Once the avatar has loaded, animating it needs no network. A cloud voice or language model still needs a connection, so a fully offline setup also needs local audio."}
+ ]
+}
+-->
+<section class="hero"><div class="wrap">
+ <div class="hero-copy">
+  <h1>A face that talks, drawn by <em>your visitor's</em> device.</h1>
+  <p class="lead">live-avatar-sdk is an open-source talking avatar for the web. Pick a face, play any audio, and it lip-syncs in the browser. No video stream and no per-minute bill.</p>
+  <div class="cta"><a class="btn pri" href="docs/">Add it to your site</a><button type="button" class="npm" data-copy="npm install live-avatar-sdk">npm install live-avatar-sdk</button></div>
+  <dl class="stats"><div><dt>built-in avatars</dt><dd>77</dd></div><div><dt>gzipped, no dependencies</dt><dd>43 KB</dd></div><div><dt>free for commercial work</dt><dd>MIT</dd></div></dl>
+ </div>
+ <div class="hero-stage">
+  <div class="blob"><div class="face" id="hero-face" data-id="real-as-f-13" data-pack="{{pack}}"><img src="{{pack}}/realistic/as-f-13/avatar.webp" alt="A photoreal talking avatar of a woman, drawn live in the browser" width="640" height="640" fetchpriority="high"></div></div>
+  <p class="caption" id="hero-caption">I'm being drawn live in this tab. Press the button and I'll tell you how I work.</p>
+  <div class="hero-ctl"><button type="button" class="btn red" id="hero-talk">Hear it talk</button>
+  <div class="cast" id="hero-cast" role="group" aria-label="Change the avatar">
+   <button type="button" data-id="real-as-f-13" aria-pressed="true"><img src="{{pack}}/realistic/as-f-13/thumb.webp" alt="Photoreal woman, Asia" width="256" height="256"></button>
+   <button type="button" data-id="stylized-eu-m-1" aria-pressed="false"><img src="{{pack}}/realistic/eu-m-1/thumb.webp" alt="Stylized man, Europe" width="256" height="256"></button>
+   <button type="button" data-id="real-af-f-4" aria-pressed="false"><img src="{{pack}}/realistic/af-f-4/thumb.webp" alt="Photoreal woman, Africa" width="256" height="256"></button>
+   <button type="button" data-id="stylized-sa-f-1" aria-pressed="false"><img src="{{pack}}/realistic/sa-f-1/thumb.webp" alt="Stylized woman, South America" width="256" height="256"></button>
+   <button type="button" data-id="stylized-as-m-1" aria-pressed="false"><img src="{{pack}}/realistic/as-m-1/thumb.webp" alt="Stylized man, Asia" width="256" height="256"></button>
+  </div></div>
+ </div>
+</div></section>
+
+<section class="sec code-sec"><div class="wrap split">
+ <div><h2>Two tags. One talking face.</h2>
+ <p>Paste this into any page. It loads the SDK, shows an avatar and follows the audio you play. There is no key to request and no account to open.</p>
+ <p>Using React? <a class="ul" href="guides/react-talking-avatar/">The React component takes the same avatar id.</a></p></div>
+ <code-block title="index.html">
+<live-avatar src="real-as-f-13" size="384"></live-avatar>
+<audio src="/hello.mp3" controls></audio>
+
+<script type="module">
+  import "https://esm.sh/live-avatar-sdk@{{version}}/element";
+  const face = document.querySelector("live-avatar");
+  const audio = document.querySelector("audio");
+  face.addEventListener("ready", () => face.attachAudio(audio));
+</script>
+ </code-block>
+</div></section>
+
+<section class="sec" id="try"><div class="wrap split try">
+ <div><h2>Give it your own words.</h2>
+  <p>Type a line, choose an audio file or talk into your microphone. The face you see is the SDK itself, running in this tab.</p>
+  <form id="try-form"><label for="try-text">What should it say?</label><textarea id="try-text" rows="3" maxlength="240">Peter picked a peck of pickled peppers, and my lips closed every time.</textarea>
+  <div class="cta"><button class="btn pri" id="try-say">Say it</button><label class="btn line" for="try-file">Choose audio</label><input class="vh" type="file" id="try-file" accept="audio/*"><button type="button" class="btn line" id="try-mic">Use my microphone</button></div></form>
+  <audio id="try-audio" controls hidden></audio>
+  <p class="status" id="try-status" role="status">Your text, audio and voice are never sent to us.</p>
+  <p class="fine">Typed lines use your browser's own voice. Web pages can't read that sound, so here the lips follow the words and their timing. With a file or microphone they follow the sound itself.</p></div>
+ <div class="face try-face" id="try-face" data-id="stylized-eu-f-1" data-pack="{{pack}}"><img src="{{pack}}/realistic/eu-f-1/avatar.webp" alt="A stylized talking avatar of a woman" width="640" height="640" loading="lazy"></div>
+</div></section>
+
+<section class="sec" id="how"><div class="wrap">
+ <h2>How a still portrait learns to talk</h2>
+ <p class="intro">live-avatar-sdk measures the sound that is playing, turns it into a mouth shape and bends the portrait to match, once for every frame on screen.</p>
+ <ol class="how">
+  <li><h3>Listen</h3><p>A Web Audio analyser reads your sound: a voice from a text-to-speech service, an MP3 or a live call. It needs the audio, never the script.</p></li>
+  <li><h3>Shape</h3><p>Loudness opens the jaw. Low frequencies round the lips and high ones widen them. If your voice service sends timing, the lips also close on b, m and p.</p></li>
+  <li><h3>Warp</h3><p>The portrait is covered by a mesh of 478 face points. The graphics chip bends that mesh, then draws the teeth and tongue behind the lips.</p></li>
+  <li><h3>Live</h3><p>Blinks, glances, small nods and a slight sway keep the face alive between sentences. Drawing stops when the avatar is off screen.</p></li>
+ </ol>
+</div></section>
+
+<section class="sec" id="cost"><div class="wrap cost">
+ <div><h2>Streaming is billed by the minute. This isn't.</h2>
+  <p>A streamed avatar rents a graphics server for as long as your user keeps talking. Here the user's own device does that work, so a busy month costs the same as a quiet one.</p>
+  <label for="cost-range">Conversations a month <b id="cost-chats">10,000</b></label><input type="range" id="cost-range" min="2" max="6" step=".01" value="4">
+  <p class="fine">Five minutes each at $0.35 a minute, which was <a class="ul" href="https://www.tavus.io/pricing">Tavus's listed Builder rate</a> for extra minutes on 28 December 2026. Plan fees, included minutes and volume discounts are left out. Your language model and voice cost the same either way.</p></div>
+ <dl><div><dt>Streamed avatar</dt><dd id="cost-stream">$17,500</dd></div><div class="ours"><dt>live-avatar-sdk</dt><dd>$0</dd></div></dl>
+</div></section>
+
+<section class="sec"><div class="wrap">
+ <h2>Places a face helps</h2>
+ <p class="intro">Each of these is a live avatar. Press play and it speaks its line.</p>
+ <div class="uses">
+  <article class="use"><div class="face" data-id="stylized-sa-f-2" data-pack="{{pack}}"><img src="{{pack}}/realistic/sa-f-2/avatar.webp" alt="Stylized avatar used as a support agent" width="640" height="640" loading="lazy"></div><h3>Support chat</h3><p>Your help bot keeps its answers and gains a face and a voice.</p><button type="button" class="btn line" data-line="Your refund went out yesterday. It should arrive in two or three days.">Play support line</button></article>
+  <article class="use"><div class="face" data-id="real-as-f-18" data-pack="{{pack}}"><img src="{{pack}}/realistic/as-f-18/avatar.webp" alt="Photoreal avatar used as a language tutor" width="640" height="640" loading="lazy"></div><h3>Language practice</h3><p>Learners watch the mouth while they listen, then say it back.</p><button type="button" class="btn line" data-line="Repeat after me. May I have a map, please?">Play tutor line</button></article>
+  <article class="use"><div class="face" data-id="stylized-af-m-1" data-pack="{{pack}}"><img src="{{pack}}/realistic/af-m-1/avatar.webp" alt="Stylized avatar used as a sales coach" width="640" height="640" loading="lazy"></div><h3>Roleplay training</h3><p>Teams rehearse hard conversations with someone who looks back.</p><button type="button" class="btn line" data-line="I hear you, but your price is higher than everybody else. Convince me.">Play roleplay line</button></article>
+ </div>
+</div></section>
+
+<section class="sec"><div class="wrap split">
+ <div><h2>The connection can drop. The face won't.</h2><p>Once an avatar has loaded, drawing it needs no network. That suits kiosks, trade-show screens and patchy mobile signal, as long as the voice is local too.</p></div>
+ <div class="net" id="net-state" data-off="false" role="status">Online. Now disconnect your Wi&#8209;Fi.</div>
+</div></section>
+
+<section class="sec" id="compare"><div class="wrap">
+ <h2>Where a streamed avatar is the better choice</h2>
+ <p class="intro">If you need a full-body presenter who passes for filmed footage, stream one. If you need a face on every page for every user, draw it locally.</p>
+ <div class="tbl" tabindex="0" role="region" aria-label="Comparison table"><table>
+  <thead><tr><th scope="col">What you need</th><th scope="col">Streamed avatar service</th><th scope="col">live-avatar-sdk</th></tr></thead>
+  <tbody>
+   <tr><th scope="row">Cost as you grow</th><td>Rises with every minute</td><td>No per-minute charge</td></tr>
+   <tr><th scope="row">Where it is drawn</th><td>The vendor's servers</td><td>The visitor's device</td></tr>
+   <tr><th scope="row">What it shows</th><td>Often upper body, gestures and expressions</td><td>Head and shoulders only</td></tr>
+   <tr><th scope="row">Realism</th><td>Close to filmed video</td><td>An animated portrait</td></tr>
+   <tr><th scope="row">Voice and language model</th><td>Depends on the vendor</td><td>Any that produce audio</td></tr>
+   <tr><th scope="row">Source code</th><td>Closed</td><td>Open, MIT licensed</td></tr>
+  </tbody></table></div>
+ <p><a class="ul" href="guides/streaming-vs-client-side-avatars/">Read the full comparison</a></p>
+</div></section>
+
+<section class="sec"><div class="wrap faq-wrap"><h2>Questions developers ask</h2>{{faq}}</div></section>
+
+<section class="end"><div class="wrap"><h2>Put a face on it.</h2><div class="cta"><a class="btn pri" href="docs/">Read the docs</a><a class="btn line" href="avatars/">Browse all 77 avatars</a></div></div></section>

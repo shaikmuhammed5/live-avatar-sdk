@@ -1,0 +1,61 @@
+<!--json
+{"title": "Give an OpenAI voice agent a talking face", "description": "Connect OpenAI text-to-speech or a Realtime voice call to a lip-synced avatar in the browser. Includes the server route and the WebRTC audio stream.", "heading": "How to give an OpenAI voice agent a face", "crumb": "OpenAI voice avatar", "schema": "TechArticle", "layout": "prose", "minutes": 4, "published": "2026-12-28", "updated": "2026-12-28",
+"faq": [
+{"q": "Does the avatar add delay to a voice call?", "a": "It adds no network trip. The SDK reads the audio already playing in the browser, so the face moves with the sound the user hears."},
+{"q": "Can I use another voice or model?", "a": "Yes. The avatar only needs audio. Swap the server route for any speech service and the browser code stays the same."}]}
+-->
+<div class="wrap"><article class="prose"><h1>How to give an OpenAI voice agent a face</h1>{{byline}}
+<p class="lead">An OpenAI voice agent already produces audio, and that is all a talking avatar needs. For text-to-speech, attach the audio element that plays the reply. For a Realtime call, attach the incoming WebRTC stream.</p>
+<h2>Option 1: text-to-speech</h2>
+<p>Your server asks the <a class="ul" href="https://platform.openai.com/docs/guides/text-to-speech">OpenAI speech endpoint</a> for audio and passes it on. The key never reaches the browser.</p>
+<code-block title="app/api/speech/route.ts">
+export async function POST(request: Request) {
+  const { text } = await request.json();
+  if (typeof text !== "string" || !text || text.length > 1000) {
+    return new Response("Send 1 to 1000 characters of text", { status: 400 });
+  }
+  const reply = await fetch("https://api.openai.com/v1/audio/speech", {
+    method: "POST",
+    headers: { authorization: `Bearer ${process.env.OPENAI_API_KEY}`, "content-type": "application/json" },
+    body: JSON.stringify({ model: "gpt-4o-mini-tts", voice: "coral", input: text }),
+  });
+  if (!reply.ok) return new Response("Speech is unavailable", { status: 502 });
+  return new Response(reply.body, { headers: { "content-type": "audio/mpeg" } });
+}
+</code-block>
+<p>Add a sign-in check and a rate limit before you publish it. Model names change, so check OpenAI's page for the current one.</p>
+<code-block title="speak.ts">
+import { createAvatar } from "live-avatar-sdk";
+
+const audio = new Audio();
+const avatar = await createAvatar({ container: document.getElementById("stage")!, avatar: "stylized-eu-f-1" });
+avatar.attachAudio(audio);
+
+export async function say(text: string) {
+  const reply = await fetch("/api/speech", { method: "POST", body: JSON.stringify({ text }) });
+  if (!reply.ok) throw new Error("Speech is unavailable");
+  audio.src = URL.createObjectURL(await reply.blob());
+  await audio.play();
+}
+</code-block>
+<h2>Option 2: a Realtime voice call</h2>
+<p>A Realtime session over WebRTC delivers the agent's voice as a media track. Set up the call as OpenAI's <a class="ul" href="https://platform.openai.com/docs/guides/realtime-webrtc">WebRTC guide</a> describes, then add the avatar where the track arrives.</p>
+<code-block title="call.ts">
+const speaker = document.querySelector("audio")!;
+
+peer.ontrack = ({ streams: [voice] }) => {
+  speaker.srcObject = voice;     // the user hears this
+  speaker.play();
+  avatar.attachAudio(voice);     // the avatar follows this
+};
+
+const microphone = await navigator.mediaDevices.getUserMedia({ audio: true });
+peer.addTrack(microphone.getTracks()[0], microphone);
+avatar.attachMicrophone(microphone); // nods while the user talks
+</code-block>
+<p>Keep both lines in <code>ontrack</code>. The SDK reads a stream without playing it, so the audio element is what makes it audible.</p>
+<h2>Why the mouth might not move</h2>
+<ul><li>The call started before the visitor clicked anything. Start it from a button.</li><li>The avatar was created after the track arrived. Create it first, or attach the stream once it is ready.</li><li>The avatar is off screen. Drawing pauses until it is visible again.</li></ul>
+<h2>Common questions</h2>
+{{faq}}
+<p class="next">Next: <a class="ul" href="{{root}}guides/streaming-vs-client-side-avatars/">compare this with a streamed avatar service</a>.</p></article></div>

@@ -1,0 +1,33 @@
+<!--json
+{"title": "Streaming vs client-side avatars: how to choose", "description": "Compare streamed AI avatars such as Tavus, HeyGen and D-ID with avatars drawn in the browser: cost per minute, realism, delay, privacy and offline use.", "heading": "Streaming vs client-side avatars: how to choose", "crumb": "Streaming vs client-side", "schema": "TechArticle", "layout": "prose", "minutes": 5, "published": "2026-12-28", "updated": "2026-12-28",
+"faq": [
+{"q": "Is a client-side avatar really free?", "a": "The rendering is. You still pay for the language model and the voice, and for hosting your site, exactly as you would with a streamed avatar."},
+{"q": "Can I start with one and switch later?", "a": "Usually. Keep your language model and voice behind your own server, so the avatar is only the part that shows the audio. Then changing it touches one component."}]}
+-->
+<div class="wrap"><article class="prose"><h1>Streaming vs client-side avatars: how to choose</h1>{{byline}}
+<p class="lead">Choose a streamed avatar when the face must pass for filmed video. Choose a client-side avatar when you want a face in front of many users without paying for each minute they spend with it.</p>
+<p class="note">We make live-avatar-sdk, a client-side avatar, so read this with that in mind. Prices come from the vendor's own page on the date shown.</p>
+<h2>What is the difference?</h2>
+<p>A streamed avatar is generated on a server with a graphics card and sent to the user as live video. Tavus, HeyGen's LiveAvatar and D-ID work this way. A client-side avatar is a small file that the browser animates itself, so the server never draws a frame.</p>
+<h2>Side by side</h2>
+<div class="tbl" tabindex="0" role="region" aria-label="Comparison"><table><thead><tr><th scope="col">Question</th><th scope="col">Streamed</th><th scope="col">Client-side</th></tr></thead><tbody>
+<tr><th scope="row">Who draws it?</th><td>The vendor's servers</td><td>The visitor's device</td></tr>
+<tr><th scope="row">What travels over the network?</th><td>Live video for the whole conversation</td><td>One avatar file, then only your audio</td></tr>
+<tr><th scope="row">How is it billed?</th><td>Usually by the minute, plus a plan</td><td>No charge for rendering</td></tr>
+<tr><th scope="row">How real does it look?</th><td>Close to filmed video</td><td>An animated portrait or 3D character</td></tr>
+<tr><th scope="row">What moves?</th><td>Often face, shoulders and hands</td><td>Depends on the library. Ours moves the head and face</td></tr>
+<tr><th scope="row">How many at once?</th><td>Limited by your plan</td><td>No shared limit</td></tr>
+<tr><th scope="row">Does it work offline?</th><td>No</td><td>The drawing does</td></tr></tbody></table></div>
+<h2>What does streaming cost at scale?</h2>
+<p>On 28 December 2026, <a class="ul" href="https://www.tavus.io/pricing">Tavus listed</a> extra conversation minutes at $0.35 on its Builder plan, $0.31 on Growth and $0.26 on Business. At those rates, 10,000 five-minute conversations use 50,000 minutes, or $13,000 to $17,500 before plan fees, included minutes and volume discounts.</p>
+<p>With a client-side avatar the same 50,000 minutes add nothing to the rendering bill. Your model and voice cost the same in both cases, so leave them out when you compare.</p>
+<h2>When is streaming worth it?</h2>
+<ul><li>A person must look real on a large screen, as in a video call or a sales demo.</li><li>You need a digital copy of a specific person.</li><li>You need hands, posture or full expressions.</li><li>Each conversation is worth far more than its cost per minute.</li></ul>
+<h2>When is client-side the better fit?</h2>
+<ul><li>The avatar sits in a chat widget, lesson or onboarding flow that everyone sees.</li><li>Usage is hard to predict and you don't want the bill to follow it.</li><li>Users are on slow connections, or on a kiosk that may lose its connection.</li><li>Policy says conversation audio can't go to another vendor.</li></ul>
+<h2>What are the client-side options?</h2>
+<p>If you want a full 3D character, <a class="ul" href="https://github.com/met4citizen/TalkingHead">TalkingHead</a> is an open-source project that animates 3D models with Three.js. If you want a portrait with nothing to model or rig, live-avatar-sdk animates a single image and includes <a class="ul" href="{{root}}avatars/">77 ready-made faces</a>.</p>
+<h2>Try it before you decide</h2>
+<p>Test with your own audio at the size you'll really use. Differences that are obvious at full screen can disappear in a 160-pixel chat bubble. You can <a class="ul" href="{{root}}#try">try your own words or audio here</a> without signing up.</p>
+<h2>Common questions</h2>
+{{faq}}</article></div>

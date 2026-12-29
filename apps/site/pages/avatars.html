@@ -1,0 +1,30 @@
+<!--json
+{
+ "title": "77 free talking avatars for your website | live-avatar-sdk",
+ "description": "Browse 77 free, MIT-licensed talking avatars, photoreal and stylized. Preview any face live in your browser, then copy one line of HTML to use it.",
+ "heading": "77 free talking avatars", "crumb": "Avatars", "schema": "CollectionPage",
+ "published": "2026-12-28", "updated": "2026-12-28", "layout": "gallery", "scripts": ["avatars.js"]
+}
+-->
+<div class="wrap">
+<div class="page-head"><h1>77 free talking avatars, ready to use</h1><p class="lead">Every avatar here is MIT licensed and lip-syncs to any audio. Choose one to see it live, then copy its tag into your page.</p></div>
+<div class="gallery">
+ <aside class="pick" aria-label="Live preview"><div class="face" id="pick-face" data-id="real-as-f-13" data-pack="{{pack}}"><img src="{{root}}{{pack}}/realistic/as-f-13/avatar.webp" alt="The avatar you picked, live" width="640" height="640" fetchpriority="high"></div>
+  <strong id="pick-id">real-as-f-13</strong>
+  <code id="pick-code-text">&lt;live-avatar src=&quot;real-as-f-13&quot; size=&quot;384&quot;&gt;&lt;/live-avatar&gt;</code>
+  <div class="cta"><button type="button" class="btn red" id="pick-talk">Hear it talk</button><button type="button" class="btn line" id="pick-code" data-copy='<live-avatar src="real-as-f-13" size="384"></live-avatar>'>Copy tag</button></div></aside>
+ <section aria-labelledby="all"><h2 id="all" class="vh">All avatars</h2>
+  <form id="filters" class="filters">
+   <label>Look<select name="look"><option value="">Any look</option><option value="real">Photoreal</option><option value="stylized">Stylized</option></select></label>
+   <label>Gender<select name="gender"><option value="">Any gender</option><option value="female">Female</option><option value="male">Male</option></select></label>
+   <label>Region<select name="region"><option value="">Any region</option><option value="af">Africa</option><option value="as">Asia</option><option value="eu">Europe</option><option value="sa">South America</option></select></label>
+   <span id="count" role="status">77 avatars</span></form>
+  <p id="none" hidden>No avatar matches those filters yet. <button type="button" class="ul" id="reset">Show all 77</button></p>
+  <ul class="grid">
+{{gallery}}
+  </ul></section>
+</div>
+<section class="prose after"><h2>Photoreal or stylized?</h2><p>The set holds 23 photoreal and 54 stylized avatars. Photoreal faces suit support, training and healthcare, where a calm human look helps. Stylized faces have softer, illustrated features and suit learning apps, games and brands that want a character.</p>
+<h2>How avatar ids work</h2><p>An id reads left to right: look, region, gender, number. So <code>stylized-eu-m-3</code> is the third stylized man in the Europe set. Ids never change once published, so you can store one in a user's profile. In code, <code>listAvatars({ region: "as", gender: "female" })</code> returns the same list you can filter above.</p>
+<h2>Where the files load from</h2><p>By default the SDK loads avatars from the jsDelivr CDN. Each one is a portrait and a small file of face points, about 50 KB together. To serve them yourself, follow <a class="ul" href="{{root}}docs/#hosting">the self-hosting steps</a>.</p></section>
+</div>

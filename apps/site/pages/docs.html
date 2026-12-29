@@ -1,0 +1,123 @@
+<!--json
+{"title": "Documentation: install and API | live-avatar-sdk", "description": "Install live-avatar-sdk, show a talking avatar in HTML, JavaScript or React, connect any audio, add viseme timing, and look up every method and event.", "heading": "live-avatar-sdk documentation", "crumb": "Docs", "schema": "TechArticle", "layout": "docs", "published": "2026-12-28", "updated": "2026-12-28"}
+-->
+<div class="wrap doc">
+<nav class="toc" aria-label="On this page"><a href="#install">Install</a><a href="#html">HTML</a><a href="#javascript">JavaScript</a><a href="#react">React</a><a href="#audio">Connect audio</a><a href="#visemes">Sharper lips</a><a href="#avatars">Choose an avatar</a><a href="#hosting">Self-host avatars</a><a href="#api">API</a><a href="#events">Events and errors</a><a href="#support">Browser support</a><a href="#limits">Limits</a></nav>
+<article class="prose"><h1>Documentation</h1>
+<p class="lead">live-avatar-sdk shows a talking head-and-shoulders avatar in the browser and moves its lips to any audio you play. This page covers version {{version}}.</p>
+
+<h2 id="install">Install</h2>
+<code-block title="Terminal">
+npm install live-avatar-sdk
+</code-block>
+<p>The package is about 43 KB gzipped and has no runtime dependencies. React 19 is optional. Avatars load separately from a CDN, so they add nothing to your bundle.</p>
+<div class="tbl" tabindex="0" role="region" aria-label="Entry points"><table><thead><tr><th scope="col">Import</th><th scope="col">What it holds</th></tr></thead><tbody>
+<tr><td><code>live-avatar-sdk</code></td><td><code>createAvatar</code>, <code>loadAvatar</code>, <code>listAvatars</code> and types</td></tr>
+<tr><td><code>live-avatar-sdk/react</code></td><td><code>LiveAvatar</code> and <code>useLiveAvatar</code></td></tr>
+<tr><td><code>live-avatar-sdk/element</code></td><td>The <code>live-avatar</code> custom element</td></tr>
+<tr><td><code>live-avatar-sdk/visemes</code></td><td>Timing helpers for ElevenLabs, Azure and phonemes</td></tr></tbody></table></div>
+
+<h2 id="html">Use it in plain HTML</h2>
+<p>The custom element works in any page or framework, with no build step.</p>
+<code-block title="index.html">
+<live-avatar src="real-as-f-13" size="384"></live-avatar>
+<audio src="/hello.mp3" controls></audio>
+
+<script type="module">
+  import "https://esm.sh/live-avatar-sdk@{{version}}/element";
+  const face = document.querySelector("live-avatar");
+  face.addEventListener("ready", () => face.attachAudio(document.querySelector("audio")));
+</script>
+</code-block>
+<p>Its attributes are <code>src</code>, <code>size</code>, <code>renderer</code> and <code>avatar-base</code>. Changing <code>src</code> swaps the face.</p>
+
+<h2 id="javascript">Use it in JavaScript</h2>
+<code-block title="main.ts">
+import { createAvatar } from "live-avatar-sdk";
+
+const avatar = await createAvatar({
+  container: document.getElementById("stage")!,
+  avatar: "real-as-f-13",
+  size: 384,
+});
+
+const audio = document.querySelector("audio")!;
+avatar.attachAudio(audio);
+await audio.play();
+</code-block>
+<p>Call <code>avatar.destroy()</code> when you remove it from the page.</p>
+
+<h2 id="react">Use it in React</h2>
+<code-block title="Coach.tsx">
+import { useRef } from "react";
+import { LiveAvatar } from "live-avatar-sdk/react";
+
+export function Coach({ speechUrl }: { speechUrl: string }) {
+  const audio = useRef<HTMLAudioElement>(null);
+  return (
+    <>
+      <LiveAvatar avatar="real-as-f-13" audio={audio} size={384} />
+      <audio ref={audio} src={speechUrl} controls />
+    </>
+  );
+}
+</code-block>
+<p>The <a class="ul" href="{{root}}guides/react-talking-avatar/">React guide</a> covers swapping faces, handling errors and Next.js.</p>
+
+<h2 id="audio">Connect audio</h2>
+<p><code>attachAudio</code> takes any of three sources:</p>
+<ul><li><strong>An audio or video element.</strong> It keeps playing through the speakers. If the file is on another domain, that server must send CORS headers and the element needs <code>crossorigin="anonymous"</code>, or the browser hides the sound from the SDK.</li>
+<li><strong>A MediaStream,</strong> such as a WebRTC call. The SDK only reads it, so also play it through an audio element.</li>
+<li><strong>A Web Audio node.</strong> Create the node from the same <code>AudioContext</code> you pass to <code>createAvatar</code>.</li></ul>
+<p>Browsers keep sound off until the visitor clicks or presses a key. The SDK starts on that first action, so begin speech from a button.</p>
+
+<h2 id="visemes">Get sharper lips with visemes</h2>
+<p>A viseme is the mouth shape for a speech sound. Audio alone moves the mouth well, but it can't tell b from d. If your voice service sends timing, pass it in and the lips close on b, m and p.</p>
+<code-block title="speak.ts">
+import { fromElevenLabsAlignment } from "live-avatar-sdk/visemes";
+
+avatar.setVisemes(fromElevenLabsAlignment(response.alignment), () => audio.currentTime);
+</code-block>
+<p>Use <code>fromAzureVisemes</code> for Azure Speech and <code>fromPhonemes</code> for ARPAbet or IPA. For streamed speech, call <code>pushVisemes</code> as each part arrives.</p>
+
+<h2 id="avatars">Choose an avatar</h2>
+<p>Pick a face in the <a class="ul" href="{{root}}avatars/">avatar gallery</a> and use its id, or list them in code:</p>
+<code-block title="picker.ts">
+import { avatarThumbnailUrl, listAvatars } from "live-avatar-sdk";
+
+const faces = listAvatars({ gender: "female", region: "as", category: "real" });
+const previews = faces.map((face) => avatarThumbnailUrl(face.id));
+</code-block>
+
+<h2 id="hosting">Host the avatars yourself</h2>
+<p>Avatars load from jsDelivr by default. To serve them from your own domain, install <code>live-avatar-avatars</code>, copy its <code>realistic</code> folder to your static files and pass the folder that contains it:</p>
+<code-block title="main.ts">
+await createAvatar({ container, avatar: "real-as-f-13", avatarBase: "/static/avatars/" });
+// loads /static/avatars/realistic/as-f-13/avatar.json
+</code-block>
+
+<h2 id="api">API reference</h2>
+<div class="tbl" tabindex="0" role="region" aria-label="Methods"><table><thead><tr><th scope="col">Method</th><th scope="col">What it does</th></tr></thead><tbody>
+<tr><td><code>attachAudio(source)</code></td><td>Moves the mouth to an audio element, stream or node</td></tr>
+<tr><td><code>attachMicrophone(stream)</code></td><td>Lets the avatar react while the user talks, for example with nods</td></tr>
+<tr><td><code>setVisemes(timeline, clock?)</code></td><td>Sets the mouth-shape timing for a line</td></tr>
+<tr><td><code>pushVisemes(events)</code></td><td>Adds timing as streamed speech arrives</td></tr>
+<tr><td><code>clearVisemes()</code></td><td>Goes back to audio alone</td></tr>
+<tr><td><code>setState(state)</code></td><td>Forces <code>idle</code>, <code>listening</code> or <code>talking</code>; <code>auto</code> hands control back</td></tr>
+<tr><td><code>swapAvatar(avatar, options?)</code></td><td>Crossfades to another face</td></tr>
+<tr><td><code>on(event, handler)</code></td><td>Listens for an event and returns a function that stops listening</td></tr>
+<tr><td><code>destroy()</code></td><td>Stops drawing and frees the graphics context</td></tr></tbody></table></div>
+
+<h2 id="events">Events and errors</h2>
+<p>There are four events: <code>ready</code>, <code>statechange</code>, <code>rendererfallback</code> and <code>error</code>. An error carries a <code>code</code>, such as <code>IMAGE_LOAD_FAILED</code> or <code>INVALID_INPUT</code>, so you can show your own message.</p>
+<code-block title="main.ts">
+avatar.on("error", (error) => console.error(error.code, error.message));
+</code-block>
+
+<h2 id="support">Browser support</h2>
+<p>The SDK draws with WebGL2 and switches to Canvas 2D when WebGL2 is missing or lost. Lip-sync needs Web Audio. Current versions of Chrome, Edge, Firefox and Safari support all three.</p>
+
+<h2 id="limits">Known limits</h2>
+<ul><li>Avatars show the head and shoulders only.</li><li>With audio alone, sounds such as b, m, p and th look alike. Add visemes to separate them.</li><li>Up to eight avatars on a page use WebGL. With the default setting, later ones use Canvas 2D.</li><li>Creating an avatar from your own photo is not in the published package yet.</li></ul>
+<p>Found a problem? <a class="ul" href="https://github.com/shaikmuhammed5/live-avatar-sdk/issues">Open an issue on GitHub</a>.</p>
+</article></div>

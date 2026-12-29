@@ -1,0 +1,68 @@
+<!--json
+{"title": "How to add a talking avatar to a React app", "description": "Build a lip-synced talking avatar in React 19 or Next.js with a free, open-source component. Includes text-to-speech, face swapping and error handling.", "heading": "How to add a talking avatar to a React app", "crumb": "React talking avatar", "schema": "TechArticle", "layout": "prose", "minutes": 4, "published": "2026-12-28", "updated": "2026-12-28",
+"faq": [
+{"q": "Does the avatar work in Next.js?", "a": "Yes. The React entry includes the use client directive, so you can import it from a Server Component. The drawing happens only in the browser."},
+{"q": "Which React version does it need?", "a": "The React component needs React 19. On an older version, use the custom element or createAvatar inside an effect."},
+{"q": "Why does the avatar stay silent until I click?", "a": "Browsers block sound until the visitor interacts with the page. Start speech from a button or another user action."}]}
+-->
+<div class="wrap"><article class="prose"><h1>How to add a talking avatar to a React app</h1>{{byline}}
+<p class="lead">To add a talking avatar in React, install live-avatar-sdk, render its LiveAvatar component and hand it a ref to the audio element that plays the voice. The lips follow whatever that element plays.</p>
+<h2>1. Install the package</h2>
+<code-block title="Terminal">
+npm install live-avatar-sdk
+</code-block>
+<h2>2. Render the avatar next to your audio</h2>
+<code-block title="Agent.tsx">
+"use client";
+import { useRef } from "react";
+import { LiveAvatar } from "live-avatar-sdk/react";
+
+export function Agent() {
+  const audio = useRef<HTMLAudioElement>(null);
+  return (
+    <>
+      <LiveAvatar avatar="real-as-f-13" audio={audio} size={320} />
+      <audio ref={audio} src="/welcome.mp3" controls />
+    </>
+  );
+}
+</code-block>
+<p>Press play and the face talks. The avatar id comes from the <a class="ul" href="{{root}}avatars/">gallery of 77 free avatars</a>.</p>
+<h2>3. Speak text from your server</h2>
+<p>Keep your voice provider's key on the server. The component asks your own endpoint for audio, then plays it through the same element, so the avatar needs no extra code.</p>
+<code-block title="SpeakingAgent.tsx">
+"use client";
+import { useRef, useState } from "react";
+import { LiveAvatar } from "live-avatar-sdk/react";
+
+export function SpeakingAgent() {
+  const audio = useRef<HTMLAudioElement>(null);
+  const [problem, setProblem] = useState("");
+
+  async function say(text: string) {
+    const response = await fetch("/api/speech", { method: "POST", body: JSON.stringify({ text }) });
+    if (!response.ok || !audio.current) return setProblem("The voice is unavailable. Try again.");
+    const url = URL.createObjectURL(await response.blob());
+    audio.current.src = url;
+    audio.current.onended = () => URL.revokeObjectURL(url);
+    await audio.current.play();
+  }
+
+  return (
+    <>
+      <LiveAvatar avatar="real-as-f-13" audio={audio} size={320} onError={(e) => setProblem(e.message)} />
+      <audio ref={audio} />
+      <button onClick={() => say("Hello! What can I help you with?")}>Talk to me</button>
+      <p role="status">{problem}</p>
+    </>
+  );
+}
+</code-block>
+<p>The <a class="ul" href="{{root}}guides/openai-voice-avatar/">OpenAI voice guide</a> has a matching server route.</p>
+<h2>4. Let people change the face</h2>
+<p>Pass a new <code>avatar</code> value and the component crossfades to it. Changing <code>size</code>, <code>renderer</code> or <code>avatarBase</code> rebuilds the avatar instead, so keep those steady while it is talking.</p>
+<h2>Mistakes to avoid</h2>
+<ul><li><strong>Audio from another domain with no CORS headers.</strong> It plays, but the browser hides the sound from the page and the mouth stays shut. Send the headers and set <code>crossOrigin="anonymous"</code>.</li><li><strong>Speaking when the page loads.</strong> The browser blocks it. Wait for a click.</li><li><strong>Putting an API key in the component.</strong> Anyone can read it. Call the voice service from your server.</li></ul>
+<h2>Common questions</h2>
+{{faq}}
+<p class="next">Next: <a class="ul" href="{{root}}guides/elevenlabs-lip-sync/">make the lips close on b, m and p with ElevenLabs timing</a>.</p></article></div>
