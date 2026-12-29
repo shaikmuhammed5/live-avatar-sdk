@@ -19,7 +19,7 @@ export interface ShapeState {
   readonly press: number;
 }
 
-/** lipShape x LIP_SHAPE_GAIN is the mouthWide (spread) or mouthRound (pucker) weight; corner travel = lipShape x half mouth width. */
+/** lipShape x LIP_SHAPE_GAIN is the mouthWide (spread) or mouthRound (pucker) weight; a pucker moves the corners lipShape x half mouth width, a spread 40% of that. */
 export const LIP_SHAPE_GAIN = 2.5;
 /**
  * Speech-to-jaw gain, one value for every avatar, stylized and photoreal alike. `open` is normalised loudness (0..1);

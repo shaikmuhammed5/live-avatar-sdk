@@ -38,6 +38,8 @@ export const LEFT_BROW: readonly number[] = [300, 293, 334, 296, 336];
 export const MOUTH_CORNERS: readonly number[] = [61, 291];
 export const INNER_LIP_MID: readonly number[] = [13, 14];
 export const NOSE_TIP = 1;
+/** Lowest points of the nose: its base and the underside of both nostrils. */
+export const NOSE_BASE: readonly number[] = [2, 97, 98, 326, 327];
 export const CHIN = 152;
 export const FOREHEAD = 10;
 export const CHEEK_EDGES: readonly number[] = [234, 454];

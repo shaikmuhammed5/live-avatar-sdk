@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { buildRig } from "./rig";
 import { computeWeights, innerLipLineY, lipBulge, smoothstep } from "./weights";
 import { fixtureLandmarks } from "../testing/fixture";
-import { LEFT_BROW, LEFT_EYE, LIPS_INNER_LOWER, LIPS_INNER_UPPER, RIGHT_BROW, RIGHT_EYE, type EyeIndices } from "./indices";
+import { FACE_OVAL, LEFT_BROW, LEFT_EYE, LIPS_INNER_LOWER, LIPS_INNER_UPPER, RIGHT_BROW, RIGHT_EYE, type EyeIndices } from "./indices";
 import type { Rig } from "./rig";
 import { JAW_DROP } from "./deform";
 
@@ -58,7 +58,8 @@ describe("rig weights", () => {
   const w = rig.weights;
 
   it("opens the jaw below the mouth line only", () => {
-    expect(w.jaw[152]).toBeCloseTo(0.75, 2);
+    expect(w.jaw[152]).toBeCloseTo(0.12, 2);
+    expect(w.jaw[17]).toBeGreaterThan(0.95);
     expect(w.jaw[DUP_14]).toBeGreaterThan(0.95);
     expect(w.jaw[13]).toBe(0);
     expect(w.jaw[1]).toBe(0);
@@ -136,6 +137,12 @@ describe("rig weights", () => {
     expect(w.wide[1]).toBe(0);
     expect(w.smile[61]).toBeGreaterThan(0.9);
     expect(w.smile[10]).toBe(0);
+  });
+
+  it("holds the face outline and the head ring still while the mouth widens or rounds", () => {
+    FACE_OVAL.forEach((i) => expect([w.wide[i], w.round[i]]).toEqual([0, 0]));
+    expect(w.wide.subarray(RING1).every((v) => v === 0)).toBe(true);
+    expect(w.round.subarray(RING1).every((v) => v === 0)).toBe(true);
   });
 
   it("rounds most at the mouth centre", () => {

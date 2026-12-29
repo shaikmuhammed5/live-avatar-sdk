@@ -165,6 +165,8 @@ describe("createAvatar", () => {
   });
 
   it("setVisemes with PP timeline + loud oscillator keeps mouth closed pixel bright", async () => {
+    // The fixture draws an open mouth at about 0.03 and its lips at 0.17.
+    const OPEN_LUMA = 0.1;
     const ctx = await runningContext();
     expect(ctx.state).toBe("running");
     const avatar = await make({ audioContext: ctx, renderer: "canvas2d", size: SIZE / devicePixelRatio, behavior: QUIET });
@@ -184,19 +186,19 @@ describe("createAvatar", () => {
     osc.connect(gain);
     osc.start();
     avatar.attachAudio(gain);
-    expect(await pollUntil(() => read() < 0.2, 5000)).toBe(true);
+    expect(await pollUntil(() => read() < OPEN_LUMA, 5000)).toBe(true);
 
     avatar.setVisemes([
       { t: 0, viseme: "PP" },
       { t: 60, viseme: "PP" },
     ]);
-    expect(await pollUntil(() => read() > 0.2)).toBe(true);
+    expect(await pollUntil(() => read() > OPEN_LUMA)).toBe(true);
     const samples: number[] = [];
     for (let i = 0; i < 10; i += 1) {
       await sleep(30);
       samples.push(read());
     }
-    expect(Math.min(...samples)).toBeGreaterThan(0.2);
+    expect(Math.min(...samples)).toBeGreaterThan(OPEN_LUMA);
     osc.stop();
   });
 

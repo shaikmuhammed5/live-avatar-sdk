@@ -8,8 +8,9 @@ export const JAW_DROP = 0.28;
 export const UPPER_LIP_LIFT = 0.25;
 /** Inward corner slide at jawOpen 1, x mouthWidth. */
 export const CORNER_PULL_IN = 0.03;
-/** Corner slide at mouthWide 1 and corner pull at mouthRound 1, x mouthWidth (40% of the half width, reached by visemes; the audio path scales it down). */
-export const WIDE_PUSH = 0.2;
+/** Corner slide at mouthWide 1, x mouthWidth: the widest viseme (ih, 0.8) makes the mouth about 13% wider, as in real speech. */
+export const WIDE_PUSH = 0.08;
+/** Corner pull at mouthRound 1, x mouthWidth (40% of the half width, reached by visemes; the audio path scales it down). */
 export const ROUND_PULL = 0.2;
 const ROUND_REACH = 0.5;
 const SMILE_LIFT = 0.1;

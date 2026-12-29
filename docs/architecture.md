@@ -160,10 +160,10 @@ The contour is smoothed (median of 3, then a [1, 2, 1] average) and always stays
 
 | Channel | Drives |
 | --- | --- |
-| `jaw` | Lower lip and chin drop; 1 at the lower lip centre, about 0.75 at the chin, small at the corners. |
+| `jaw` | Lower lip drop; 1 at the lower lip centre down to its outer edge, easing to 0.12 at the chin, small at the corners. |
 | `lipLift` | Upper lip rise when the jaw opens. |
-| `wide` | Corner slide for spread and for the slight pull-in on opening. |
-| `round` | Pull toward the mouth centre for rounded vowels. |
+| `wide` | Corner slide for spread (about 13% wider at most on a viseme) and for the slight pull-in on opening; 0 on the face outline. |
+| `round` | Pull toward the mouth centre for rounded vowels; 0 on the face outline. |
 | `smile` | Corner lift and push. Built, but the behavior layer currently always sends 0. |
 | `lidUpperR`, `lidUpperL` | Upper lid travel onto the lower lid line. Settled in several passes so no lid triangle folds. |
 | `brow` | Brow lift. |
@@ -180,7 +180,7 @@ jawOpen, mouthWide, mouthRound, lipPress, tongueUp, smile,
 lidCloseR, lidCloseL, gazeX, gazeY, brow, headTilt, headNod, headLean
 ```
 
-Displacements are scaled by the avatar's own mouth width, lid travel and iris distance, so one parameter set looks the same on any face. At `jawOpen` 1 the lower lip centre drops 0.28 mouth widths and the upper lip rises a quarter of that. `lipPress` closes the gap between each upper inner-lip point and its lower duplicate. Last, the head pose is applied about a pivot 0.35 face heights below the chin: rotation by `headTilt`, a vertical squash by `cos(headNod)`, and a scale of up to 3% for `headLean`. Only vertices with head weight move, so the band between the head ring and the outer ring stretches and the background stays still.
+Displacements are scaled by the avatar's own mouth width, lid travel and iris distance, so one parameter set looks the same on any face. At `jawOpen` 1 the lower lip centre drops 0.28 mouth widths and the upper lip rises a quarter of that. The chin and the face outline stay almost still, and no mouth channel reaches the nose, so the face keeps its length and width while speaking (`face/steady-face.test.ts` checks this on every built-in avatar); the lower teeth follow the jaw bone at 0.75 of the lip drop. `lipPress` closes the gap between each upper inner-lip point and its lower duplicate. Last, the head pose is applied about a pivot 0.35 face heights below the chin: rotation by `headTilt`, a vertical squash by `cos(headNod)`, and a scale of up to 3% for `headLean`. Only vertices with head weight move, so the band between the head ring and the outer ring stretches and the background stays still.
 
 ## The audio path
 

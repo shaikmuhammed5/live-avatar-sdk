@@ -1,12 +1,16 @@
 import { FACE_TRIANGLES } from "./topology-data.js";
 import {
   CHIN,
+  FACE_OVAL,
   INNER_LIP_MID,
   LEFT_BROW,
   LEFT_EYE,
   LIPS_INNER_LOWER,
   LIPS_INNER_UPPER,
+  LIPS_OUTER_LOWER,
+  LIPS_OUTER_UPPER,
   MOUTH_CORNERS,
+  NOSE_BASE,
   RIGHT_BROW,
   RIGHT_EYE,
   type EyeIndices,
@@ -36,9 +40,9 @@ type Pt = readonly [number, number];
 
 const JAW_CORNER = 0.08;
 const JAW_LATERAL = [1, 2.6] as const;
-const JAW_CHIN = 0.75;
+/** The chin only hints at the jaw drop: any more and the whole face visibly lengthens on every syllable. */
+const JAW_CHIN = 0.12;
 const JAW_CHIN_SPREAD = [0.6, 3.2] as const;
-const JAW_CHIN_DEPTH = 0.9;
 const UPPER_FADE = 1.2;
 const WIDE_DEPTH = 1.2;
 const LID_REFERENCE = 3;
@@ -124,10 +128,12 @@ function lowerSide(base: WeightBase): (i: number, below: number) => boolean {
   return (i, below) => !upperSide.has(i) && (below >= 0 || dups.has(i));
 }
 
-/** Lower lip centre 1, corners JAW_CORNER, chin JAW_CHIN; above the lip the corners sag and the effect fades. */
+/** Lower lip 1 at its centre down to its outer edge, corners JAW_CORNER, easing to JAW_CHIN at the chin; above the lip the corners sag and the effect fades. */
 function jawChannel(positions: Float32Array, count: number, lm: Float32Array, base: WeightBase): Float32Array {
   const f = mouthFrame(lm);
   const isLower = lowerSide(base);
+  const lipEdge = Math.max(...LIPS_OUTER_LOWER.map((i) => downOf(f, at(lm, i))));
+  const chinDepth = downOf(f, at(lm, CHIN));
   return channel(positions, count, (i, p) => {
     const e = alongOf(f, p);
     const t = lipBulge(e);
@@ -136,7 +142,7 @@ function jawChannel(positions: Float32Array, count: number, lm: Float32Array, ba
     if (!isLower(i, p[1] - innerLipLineY(lm, p[0]))) return corner * (1 - smoothstep(0, UPPER_FADE, -a));
     const lip = corner + t;
     const chin = JAW_CHIN * (1 - smoothstep(JAW_CHIN_SPREAD[0], JAW_CHIN_SPREAD[1], e));
-    return lip + (chin - lip) * smoothstep(0, JAW_CHIN_DEPTH, a);
+    return lip + (chin - lip) * smoothstep(lipEdge, chinDepth, a);
   });
 }
 
@@ -150,13 +156,43 @@ function liftChannel(positions: Float32Array, count: number, lm: Float32Array, b
   });
 }
 
-/** Corner slide magnitude: |e| clamped to 1 with a Gaussian falloff into the cheeks and away from the lip line. */
-function wideChannel(positions: Float32Array, count: number, lm: Float32Array): Float32Array {
+/** Distance inside the face oval in px; 0 on it and outside. */
+function ovalInset(lm: Float32Array, [x, y]: Pt): number {
+  const oval = FACE_OVAL.map((i) => at(lm, i));
+  const { inside, nearest } = oval.reduce(
+    (acc, a, k) => {
+      const b = oval[(k + 1) % oval.length] ?? a;
+      const [ex, ey] = [b[0] - a[0], b[1] - a[1]];
+      const t = Math.min(1, Math.max(0, ((x - a[0]) * ex + (y - a[1]) * ey) / Math.max(ex * ex + ey * ey, 1e-6)));
+      const crosses = a[1] > y !== b[1] > y && x < a[0] + ((y - a[1]) / (b[1] - a[1])) * ex;
+      return { inside: acc.inside !== crosses, nearest: Math.min(acc.nearest, Math.hypot(x - a[0] - t * ex, y - a[1] - t * ey)) };
+    },
+    { inside: false, nearest: Infinity },
+  );
+  return inside ? nearest : 0;
+}
+
+/** Holds the face outline still: 0 on the face oval and outside it, 1 from as deep inside as the mouth corners sit. */
+function outlineHold(lm: Float32Array): (p: Pt) => number {
+  const depth = Math.min(...MOUTH_CORNERS.map((i) => ovalInset(lm, at(lm, i))));
+  return (p) => smoothstep(0, depth, ovalInset(lm, p));
+}
+
+/** Holds the nose still: 0 from its lowest point up, 1 from the top of the upper lip down. */
+function noseHold(lm: Float32Array): (p: Pt) => number {
+  const f = mouthFrame(lm);
+  const nose = Math.max(...NOSE_BASE.map((i) => downOf(f, at(lm, i))));
+  const lip = Math.min(...LIPS_OUTER_UPPER.map((i) => downOf(f, at(lm, i))));
+  return (p) => smoothstep(nose, lip, downOf(f, p));
+}
+
+/** Corner slide magnitude: |e| clamped to 1 with a Gaussian falloff into the cheeks and away from the lip line, 0 at the face outline. */
+function wideChannel(positions: Float32Array, count: number, lm: Float32Array, hold: (p: Pt) => number): Float32Array {
   const f = mouthFrame(lm);
   return channel(positions, count, (_, p) => {
     const e = alongOf(f, p);
     const a = downOf(f, p);
-    return Math.min(e, 1) * Math.exp(-(Math.max(e - 1, 0) ** 2 + (a * a) / WIDE_DEPTH));
+    return hold(p) * Math.min(e, 1) * Math.exp(-(Math.max(e - 1, 0) ** 2 + (a * a) / WIDE_DEPTH));
   });
 }
 
@@ -247,11 +283,14 @@ export function computeWeights(positions: Float32Array, base: WeightBase, landma
     Math.max(...corners.map((c) => falloff(dist(p, c), CORNER_RADIUS_RATIO * mouthWidth)));
   const browRadius = BROW_RADIUS_RATIO * dist(at(landmarksPx, RIGHT_EYE.iris[0] ?? 0), at(landmarksPx, LEFT_EYE.iris[0] ?? 0));
   const browPts = [...RIGHT_BROW, ...LEFT_BROW].map((i) => at(landmarksPx, i));
+  const [outline, nose] = [outlineHold(landmarksPx), noseHold(landmarksPx)];
+  const hold = (p: Pt): number => outline(p) * nose(p);
+  const belowNose = (w: Float32Array): Float32Array => w.map((v, i) => v * nose(at(positions, i)));
   const weights: RigWeights = {
-    jaw: jawChannel(positions, count, landmarksPx, base),
-    lipLift: liftChannel(positions, count, landmarksPx, base),
-    wide: wideChannel(positions, count, landmarksPx),
-    round: field((_, p) => falloff(dist(p, centre), ROUND_RADIUS_RATIO * mouthWidth)),
+    jaw: belowNose(jawChannel(positions, count, landmarksPx, base)),
+    lipLift: belowNose(liftChannel(positions, count, landmarksPx, base)),
+    wide: wideChannel(positions, count, landmarksPx, hold),
+    round: field((_, p) => hold(p) * falloff(dist(p, centre), ROUND_RADIUS_RATIO * mouthWidth)),
     smile: field((_, p) => cornerField(p)),
     lidUpperR: lidChannel(positions, count, RIGHT_EYE, landmarksPx),
     lidUpperL: lidChannel(positions, count, LEFT_EYE, landmarksPx),

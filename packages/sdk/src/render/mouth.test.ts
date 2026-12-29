@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildRig } from "../face/rig";
-import { deformRig } from "../face/deform";
+import { JAW_DROP, deformRig } from "../face/deform";
 import { NEUTRAL_PARAMS, type FaceParams } from "../face/params";
 import { fixtureLandmarks } from "../testing/fixture";
 import { SLIT_GAP, buildMouthInterior } from "./mouth";
@@ -184,14 +184,14 @@ describe("buildMouthInterior", () => {
     expect(lum(teeth?.outer ?? [1, 1, 1])).toBeLessThan(lum(teeth?.inner ?? [0, 0, 0]) - 0.1);
   });
 
-  it("lets the lower-teeth edge ride the chin while the band runs down behind the lower lip", () => {
+  it("lets the lower-teeth edge ride the jaw bone, 75% of the lower-lip travel, while the band runs down behind the lower lip", () => {
     const v = verts({ jawOpen: 1 });
     const lip = rig.innerLower[MID] ?? 0;
-    const chinDrop = y(v, 152) - y(rig.positions, 152);
+    const boneDrop = 0.75 * JAW_DROP * rig.mouthWidth;
     const { lowerTeeth } = build({ jawOpen: 1 });
     const [top, bottom] = [(lowerTeeth?.cy ?? 0) - (lowerTeeth?.ry ?? 0), (lowerTeeth?.cy ?? 0) + (lowerTeeth?.ry ?? 0)];
-    expect(top).toBeLessThan(y(rig.positions, lip) + chinDrop);
-    expect(top).toBeGreaterThan(y(rig.positions, lip) + chinDrop - 0.05 * rig.mouthWidth);
+    expect(top).toBeLessThan(y(rig.positions, lip) + boneDrop);
+    expect(top).toBeGreaterThan(y(rig.positions, lip) + boneDrop - 0.05 * rig.mouthWidth);
     expect(bottom).toBeGreaterThan(y(v, lip));
   });
 

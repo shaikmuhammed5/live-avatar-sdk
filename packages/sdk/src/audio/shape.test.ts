@@ -101,8 +101,8 @@ describe("shapeMouth", () => {
     expect(pucker?.round ?? 2).toBeLessThanOrEqual(1);
   });
 
-  it("keeps the audio-driven corner travel at lipShape x half mouth width, independent of the viseme deform range", () => {
-    expect(LIP_SHAPE_GAIN * WIDE_PUSH).toBeCloseTo(0.5, 10);
+  it("keeps the audio-driven corner travel at lipShape x half mouth width for a pucker and 40% of that for a spread", () => {
+    expect(LIP_SHAPE_GAIN * WIDE_PUSH).toBeCloseTo(0.2, 10);
     expect(LIP_SHAPE_GAIN * ROUND_PULL).toBeCloseTo(0.5, 10);
   });
 

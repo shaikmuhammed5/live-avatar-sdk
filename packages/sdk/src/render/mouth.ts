@@ -1,5 +1,6 @@
 import type { Rig } from "../face/rig.js";
 import type { FaceParams } from "../face/params.js";
+import { JAW_DROP } from "../face/deform.js";
 import { CHIN } from "../face/indices.js";
 import type { MouthInterior, MouthRim, Rgb, SoftShape } from "./types.js";
 
@@ -48,6 +49,8 @@ const UPPER_TEETH_DROP = 0.3;
 const LOWER_TEETH_HALF_WIDTH = 0.26;
 const LOWER_TEETH_SHOW = 0.03;
 const LOWER_TEETH_GAP_SHARE = 0.18;
+/** The jaw bone, with the teeth on it, drops this share of the lower-lip travel; the chin skin shows much less of it. */
+const LOWER_TEETH_JAW = 0.75;
 const LOWER_TEETH_ALPHA = 0.7;
 const LOWER_TEETH_CORE = 0.5;
 
@@ -158,14 +161,15 @@ function upperTeeth(f: MouthFrame, mouthWidth: number, [h, s, l]: Hsl): SoftShap
   return soft(f.ux - drop * Math.sin(f.angle), f.uy + drop * Math.cos(f.angle), UPPER_TEETH_HALF_WIDTH * f.width, shown - drop, f, look);
 }
 
-/** The lower-teeth edge rides the jaw (the rest lower-lip centre moved by the chin); the band runs down behind the lower lip. */
-function lowerTeeth(rig: Rig, verts: Float32Array, f: MouthFrame, [h, s, l]: Hsl): SoftShape | null {
+/** The lower-teeth edge rides the jaw bone: the rest lower-lip centre, moved with the chin and on down by the jaw drop the chin skin does not show. */
+function lowerTeeth(rig: Rig, verts: Float32Array, f: MouthFrame, jawOpen: number, [h, s, l]: Hsl): SoftShape | null {
   const mouthWidth = rig.mouthWidth;
   const alpha = LOWER_TEETH_ALPHA * ramp(LOWER_TEETH_GAP[0] * mouthWidth, LOWER_TEETH_GAP[1] * mouthWidth, f.gap);
   if (alpha <= 0) return null;
   const lip = rig.innerLower[Math.floor(rig.innerLower.length / 2)] ?? 0;
   const shown = Math.min(LOWER_TEETH_SHOW * mouthWidth, LOWER_TEETH_GAP_SHARE * f.gap);
-  const edgeY = (rig.positions[lip * 2 + 1] ?? 0) + (verts[CHIN * 2 + 1] ?? 0) - (rig.positions[CHIN * 2 + 1] ?? 0) - shown;
+  const bone = (LOWER_TEETH_JAW - (rig.weights.jaw[CHIN] ?? 0)) * JAW_DROP * mouthWidth * jawOpen;
+  const edgeY = (rig.positions[lip * 2 + 1] ?? 0) + bone + (verts[CHIN * 2 + 1] ?? 0) - (rig.positions[CHIN * 2 + 1] ?? 0) - shown;
   const edgeX = (rig.positions[lip * 2] ?? 0) + (verts[CHIN * 2] ?? 0) - (rig.positions[CHIN * 2] ?? 0);
   const ry = Math.max(shown, (f.dy + shown - edgeY) / 2);
   const inner = hslToRgb([h, s, l - LOWER_TEETH_DARKEN]);
@@ -215,7 +219,7 @@ export function buildMouthInterior(
     loop: buildLoop(verts, rig.innerUpper, rig.innerLower),
     cavity: pal.cavity,
     tongue: tongue(f, rig.mouthWidth, p, pal),
-    lowerTeeth: teethVisible ? null : lowerTeeth(rig, verts, f, pal.teeth),
+    lowerTeeth: teethVisible ? null : lowerTeeth(rig, verts, f, p.jawOpen, pal.teeth),
     upperTeeth: teethVisible ? null : upperTeeth(f, rig.mouthWidth, pal.teeth),
     lipShadow: lipShadow(f, rig.mouthWidth, pal.cavity),
     rim: rim(f, rig.mouthWidth, pal.hue),

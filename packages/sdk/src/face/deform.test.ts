@@ -48,11 +48,11 @@ describe("deformRig", () => {
     expect(NEUTRAL_PARAMS.gazeX).toBe(0);
   });
 
-  it("drops the lower lip centre by 0.28 x mouth width and the chin by 75% of that", () => {
+  it("drops the lower lip centre by 0.28 x mouth width and lets the chin follow by only 12% of that", () => {
     expect(JAW_DROP).toBe(0.28);
     const out = run({ jawOpen: 1 });
     expect(Math.abs(y(out, DUP_14) - y(rig.positions, 14) - JAW_DROP * rig.mouthWidth)).toBeLessThan(1);
-    expect(Math.abs(y(out, 152) - y(rig.positions, 152) - 0.75 * JAW_DROP * rig.mouthWidth)).toBeLessThan(1);
+    expect(Math.abs(y(out, 152) - y(rig.positions, 152) - 0.12 * JAW_DROP * rig.mouthWidth)).toBeLessThan(1);
     expect(x(out, 152)).toBeCloseTo(x(rig.positions, 152), 3);
   });
 
@@ -142,8 +142,8 @@ describe("deformRig", () => {
 
   it("widens the mouth corners outward and leaves the centre column", () => {
     const out = run({ mouthWide: 1 });
-    expect(x(out, 61)).toBeLessThan(x(rig.positions, 61) - 0.08 * rig.mouthWidth);
-    expect(x(out, 291)).toBeGreaterThan(x(rig.positions, 291) + 0.08 * rig.mouthWidth);
+    expect(x(out, 61)).toBeLessThan(x(rig.positions, 61) - 0.06 * rig.mouthWidth);
+    expect(x(out, 291)).toBeGreaterThan(x(rig.positions, 291) + 0.06 * rig.mouthWidth);
     expect(x(rig.positions, 61) - x(out, 61)).toBeLessThanOrEqual(WIDE_PUSH * rig.mouthWidth + 1e-3);
     expect(x(out, 13)).toBe(x(rig.positions, 13));
   });
@@ -157,7 +157,7 @@ describe("deformRig", () => {
   });
 
   it("rounds visibly for oh and ou while every viseme keeps its corners within 40% of the half mouth width", () => {
-    expect(WIDE_PUSH).toBe(0.2);
+    expect(WIDE_PUSH).toBe(0.08);
     expect(ROUND_PULL).toBe(0.2);
     Object.values(VISEME_TARGETS).forEach((t) => {
       const out = run({ mouthWide: t.mouthWide, mouthRound: t.mouthRound });
